@@ -250,7 +250,12 @@ class TravelPlaceCreateRequest(BaseModel):
     name: str = Field(description="Tên địa điểm du lịch (duy nhất, tối đa 200 ký tự)")
     province_city: str = Field(description="Tỉnh hoặc thành phố trực thuộc (tối đa 100 ký tự)")
     region: TravelRegion = Field(description="Khu vực địa lý (Bắc, Trung, Nam, Tây Nguyên, Tây Nam Bộ)")
-    estimated_cost: int = Field(default=0, ge=0, description="Chi phí tham khảo trung bình (VND)")
+    estimated_cost: int = Field(
+        default=0,
+        ge=0,
+        le=2_147_483_647,
+        description="Chi phí tham khảo trung bình (VND)",
+    )
     estimated_duration: Decimal = Field(
         default=Decimal("1.0"),
         gt=Decimal("0"),
@@ -326,7 +331,12 @@ class TravelPlaceUpdateRequest(BaseModel):
     name: str | None = Field(default=None, description="Tên địa điểm du lịch (duy nhất, tối đa 200 ký tự)")
     province_city: str | None = Field(default=None, description="Tỉnh hoặc thành phố trực thuộc")
     region: TravelRegion | None = Field(default=None, description="Khu vực địa lý")
-    estimated_cost: int | None = Field(default=None, ge=0, description="Chi phí tham khảo trung bình (VND)")
+    estimated_cost: int | None = Field(
+        default=None,
+        ge=0,
+        le=2_147_483_647,
+        description="Chi phí tham khảo trung bình (VND)",
+    )
     estimated_duration: Decimal | None = Field(
         default=None,
         gt=Decimal("0"),

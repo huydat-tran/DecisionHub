@@ -1,4 +1,4 @@
-"""Kiểm thử API, nghiệp vụ, phân quyền và validation cho Quản lý Travel (Admin CRUD)."""
+"""Kiểm thử API, nghiệp vụ, phân quyền và validation cho Admin Travel Management (/api/v1/admin/places)."""
 
 from datetime import timedelta
 from decimal import Decimal
@@ -22,8 +22,10 @@ from app.modules.travel.models import TravelPlace, TravelRegion
 from app.modules.users.models import Role, User
 
 
-class TestTravelManagement(unittest.TestCase):
-    """Kiểm thử CRUD quản trị địa điểm du lịch và phân quyền chỉ ADMIN."""
+class TestAdminTravelManagement(unittest.TestCase):
+    """Kiểm thử CRUD quản trị địa điểm du lịch qua Admin Module và phân quyền chỉ ADMIN."""
+
+    BASE_URL = "/api/v1/admin/places"
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -159,22 +161,18 @@ class TestTravelManagement(unittest.TestCase):
         payload.update(overrides)
         return payload
 
-    # ------------------------------------------------------------------
-    # Authorization & Public Recommend Isolation
-    # ------------------------------------------------------------------
-
-    def test_missing_or_invalid_token_returns_401_across_all_crud_endpoints(self) -> None:
+    def test_missing_or_invalid_token_returns_401_across_all_admin_endpoints(self) -> None:
         expired = create_access_token(
             user_id=self.admin_user.id,
             expires_delta=timedelta(minutes=-5),
         )
         endpoints = [
-            ("GET", "/api/v1/travel", None),
-            ("GET", "/api/v1/travel/1", None),
-            ("POST", "/api/v1/travel", self._valid_payload()),
-            ("PUT", "/api/v1/travel/1", self._valid_payload()),
-            ("PATCH", "/api/v1/travel/1", {"estimated_cost": 600000}),
-            ("DELETE", "/api/v1/travel/1", None),
+            ("GET", self.BASE_URL, None),
+            ("GET", f"{self.BASE_URL}/1", None),
+            ("POST", self.BASE_URL, self._valid_payload()),
+            ("PUT", f"{self.BASE_URL}/1", self._valid_payload()),
+            ("PATCH", f"{self.BASE_URL}/1", {"estimated_cost": 600000}),
+            ("DELETE", f"{self.BASE_URL}/1", None),
         ]
         for method, path, payload in endpoints:
             for headers in ({}, {"Authorization": "Bearer invalid.jwt.token"}, {"Authorization": f"Bearer {expired}"}):
@@ -182,34 +180,33 @@ class TestTravelManagement(unittest.TestCase):
                 self.assertEqual(res.status_code, 401, f"{method} {path} should return 401")
                 self._assert_error_envelope(res.json(), error_code="UNAUTHORIZED", path=path)
 
-    def test_non_admin_user_returns_403_across_all_crud_endpoints(self) -> None:
+    def test_non_admin_user_returns_403_across_all_admin_endpoints(self) -> None:
         endpoints = [
-            ("GET", "/api/v1/travel", None),
-            ("GET", "/api/v1/travel/1", None),
-            ("POST", "/api/v1/travel", self._valid_payload()),
-            ("PUT", "/api/v1/travel/1", self._valid_payload()),
-            ("PATCH", "/api/v1/travel/1", {"estimated_cost": 600000}),
-            ("DELETE", "/api/v1/travel/1", None),
+            ("GET", self.BASE_URL, None),
+            ("GET", f"{self.BASE_URL}/1", None),
+            ("POST", self.BASE_URL, self._valid_payload()),
+            ("PUT", f"{self.BASE_URL}/1", self._valid_payload()),
+            ("PATCH", f"{self.BASE_URL}/1", {"estimated_cost": 600000}),
+            ("DELETE", f"{self.BASE_URL}/1", None),
         ]
         for method, path, payload in endpoints:
             res = self.client.request(method, path, json=payload, headers=self.user_headers)
             self.assertEqual(res.status_code, 403, f"{method} {path} should return 403 for USER")
             self._assert_error_envelope(res.json(), error_code="FORBIDDEN", path=path)
 
-    def test_public_recommend_endpoint_remains_accessible_without_auth(self) -> None:
-        res = self.client.post("/api/v1/travel/recommend", json={"limit": 5})
-        self.assertEqual(res.status_code, 200)
-        body = res.json()
+    def test_public_recommend_remains_accessible_and_travel_crud_is_not_mounted_under_travel_prefix(self) -> None:
+        res_rec = self.client.post("/api/v1/travel/recommend", json={"limit": 5})
+        self.assertEqual(res_rec.status_code, 200)
+        body = res_rec.json()
         self.assertTrue(body["success"])
         self.assertEqual(len(body["data"]["items"]), 1)
         self.assertEqual(body["data"]["items"][0]["name"], "Phố cổ Hội An")
 
-    # ------------------------------------------------------------------
-    # CRUD Happy Paths
-    # ------------------------------------------------------------------
+        res_old_get = self.client.get("/api/v1/travel", headers=self.admin_headers)
+        self.assertIn(res_old_get.status_code, (404, 405))
 
     def test_admin_list_places_supports_filters_pagination_and_inactive(self) -> None:
-        res_all = self.client.get("/api/v1/travel", headers=self.admin_headers)
+        res_all = self.client.get(self.BASE_URL, headers=self.admin_headers)
         self.assertEqual(res_all.status_code, 200)
         data = res_all.json()["data"]
         self.assertEqual(data["total"], 2)
@@ -217,7 +214,7 @@ class TestTravelManagement(unittest.TestCase):
         self.assertEqual(data["items"][0]["highlights"], ["Thả đèn hoa đăng", "Check-in Chùa Cầu"])
 
         res_kw = self.client.get(
-            "/api/v1/travel",
+            self.BASE_URL,
             params={"keyword": "Quảng", "region": "Bắc", "is_active": False},
             headers=self.admin_headers,
         )
@@ -227,7 +224,7 @@ class TestTravelManagement(unittest.TestCase):
         self.assertEqual(filtered["items"][0]["name"], "Đảo Cô Tô")
 
         res_page = self.client.get(
-            "/api/v1/travel",
+            self.BASE_URL,
             params={"limit": 1, "offset": 1},
             headers=self.admin_headers,
         )
@@ -241,7 +238,7 @@ class TestTravelManagement(unittest.TestCase):
 
     def test_admin_get_place_detail_returns_active_and_inactive(self) -> None:
         for place_id, expected_name in ((1, "Phố cổ Hội An"), (2, "Đảo Cô Tô")):
-            res = self.client.get(f"/api/v1/travel/{place_id}", headers=self.admin_headers)
+            res = self.client.get(f"{self.BASE_URL}/{place_id}", headers=self.admin_headers)
             self.assertEqual(res.status_code, 200)
             body = res.json()
             self.assertTrue(body["success"])
@@ -249,7 +246,7 @@ class TestTravelManagement(unittest.TestCase):
 
     def test_admin_create_place_list_and_string_highlights(self) -> None:
         res = self.client.post(
-            "/api/v1/travel",
+            self.BASE_URL,
             json=self._valid_payload(),
             headers=self.admin_headers,
         )
@@ -265,7 +262,7 @@ class TestTravelManagement(unittest.TestCase):
         self.assertEqual(created["rating"], 4.7)
 
         res_str = self.client.post(
-            "/api/v1/travel",
+            self.BASE_URL,
             json=self._valid_payload(
                 name="Hồ Ba Bể",
                 province_city="Bắc Kạn",
@@ -298,7 +295,7 @@ class TestTravelManagement(unittest.TestCase):
             "rating": 4.9,
             "is_active": False,
         }
-        res = self.client.put("/api/v1/travel/1", json=put_payload, headers=self.admin_headers)
+        res = self.client.put(f"{self.BASE_URL}/1", json=put_payload, headers=self.admin_headers)
         self.assertEqual(res.status_code, 200)
         updated = res.json()["data"]
         self.assertEqual(updated["name"], "Phố cổ Hội An Mới")
@@ -311,7 +308,7 @@ class TestTravelManagement(unittest.TestCase):
 
     def test_admin_patch_updates_partial_and_clears_nullable_fields(self) -> None:
         res = self.client.patch(
-            "/api/v1/travel/1",
+            f"{self.BASE_URL}/1",
             json={"estimated_cost": 600000, "description": None, "highlights": None},
             headers=self.admin_headers,
         )
@@ -324,55 +321,51 @@ class TestTravelManagement(unittest.TestCase):
         self.assertEqual(updated["image_url"], "https://example.com/hoian.jpg")
 
     def test_admin_delete_place_removes_record_and_subsequent_get_returns_404(self) -> None:
-        res = self.client.delete("/api/v1/travel/2", headers=self.admin_headers)
+        res = self.client.delete(f"{self.BASE_URL}/2", headers=self.admin_headers)
         self.assertEqual(res.status_code, 200)
         body = res.json()
         self.assertTrue(body["success"])
         self.assertEqual(body["data"], {"id": 2, "name": "Đảo Cô Tô"})
 
-        res_after = self.client.get("/api/v1/travel/2", headers=self.admin_headers)
+        res_after = self.client.get(f"{self.BASE_URL}/2", headers=self.admin_headers)
         self.assertEqual(res_after.status_code, 404)
         self._assert_error_envelope(
             res_after.json(),
             error_code="RESOURCE_NOT_FOUND",
-            path="/api/v1/travel/2",
+            path=f"{self.BASE_URL}/2",
         )
-
-    # ------------------------------------------------------------------
-    # Business Errors & Validation
-    # ------------------------------------------------------------------
 
     def test_duplicate_name_returns_409_on_post_put_patch(self) -> None:
         res_post = self.client.post(
-            "/api/v1/travel",
+            self.BASE_URL,
             json=self._valid_payload(name="phố cổ hội an"),
             headers=self.admin_headers,
         )
         self.assertEqual(res_post.status_code, 409)
-        self._assert_error_envelope(res_post.json(), error_code="CONFLICT", path="/api/v1/travel")
+        self._assert_error_envelope(res_post.json(), error_code="CONFLICT", path=self.BASE_URL)
 
         res_put = self.client.put(
-            "/api/v1/travel/2",
+            f"{self.BASE_URL}/2",
             json=self._valid_payload(name="Phố cổ Hội An"),
             headers=self.admin_headers,
         )
         self.assertEqual(res_put.status_code, 409)
-        self._assert_error_envelope(res_put.json(), error_code="CONFLICT", path="/api/v1/travel/2")
+        self._assert_error_envelope(res_put.json(), error_code="CONFLICT", path=f"{self.BASE_URL}/2")
 
         res_patch = self.client.patch(
-            "/api/v1/travel/2",
+            f"{self.BASE_URL}/2",
             json={"name": "PHỐ CỔ HỘI AN"},
             headers=self.admin_headers,
         )
         self.assertEqual(res_patch.status_code, 409)
-        self._assert_error_envelope(res_patch.json(), error_code="CONFLICT", path="/api/v1/travel/2")
+        self._assert_error_envelope(res_patch.json(), error_code="CONFLICT", path=f"{self.BASE_URL}/2")
 
     def test_missing_id_returns_404_for_get_put_patch_delete(self) -> None:
         cases = [
-            ("GET", "/api/v1/travel/999", None),
-            ("PUT", "/api/v1/travel/999", self._valid_payload()),
-            ("PATCH", "/api/v1/travel/999", {"estimated_cost": 100000}),
-            ("DELETE", "/api/v1/travel/999", None),
+            ("GET", f"{self.BASE_URL}/999", None),
+            ("PUT", f"{self.BASE_URL}/999", self._valid_payload()),
+            ("PATCH", f"{self.BASE_URL}/999", {"estimated_cost": 100000}),
+            ("DELETE", f"{self.BASE_URL}/999", None),
         ]
         for method, path, payload in cases:
             res = self.client.request(method, path, json=payload, headers=self.admin_headers)
@@ -380,9 +373,9 @@ class TestTravelManagement(unittest.TestCase):
             self._assert_error_envelope(res.json(), error_code="RESOURCE_NOT_FOUND", path=path)
 
     def test_empty_patch_payload_returns_400_bad_request(self) -> None:
-        res = self.client.patch("/api/v1/travel/1", json={}, headers=self.admin_headers)
+        res = self.client.patch(f"{self.BASE_URL}/1", json={}, headers=self.admin_headers)
         self.assertEqual(res.status_code, 400)
-        self._assert_error_envelope(res.json(), error_code="BAD_REQUEST", path="/api/v1/travel/1")
+        self._assert_error_envelope(res.json(), error_code="BAD_REQUEST", path=f"{self.BASE_URL}/1")
 
     def test_validation_errors_return_422_with_standard_envelope(self) -> None:
         invalid_payloads = [
@@ -391,6 +384,7 @@ class TestTravelManagement(unittest.TestCase):
             self._valid_payload(activity_type="   "),
             self._valid_payload(region="Miền Đông"),
             self._valid_payload(estimated_cost=-1000),
+            self._valid_payload(estimated_cost=2_147_483_648),
             self._valid_payload(estimated_cost=True),
             self._valid_payload(estimated_duration=0),
             self._valid_payload(estimated_duration=0.01),
@@ -401,19 +395,17 @@ class TestTravelManagement(unittest.TestCase):
             self._valid_payload(unexpected_field="hack"),
         ]
         for payload in invalid_payloads:
-            res = self.client.post("/api/v1/travel", json=payload, headers=self.admin_headers)
+            res = self.client.post(self.BASE_URL, json=payload, headers=self.admin_headers)
             self.assertEqual(res.status_code, 422, f"Expected 422 for payload={payload}")
             body = res.json()
-            self._assert_error_envelope(body, error_code="VALIDATION_ERROR", path="/api/v1/travel")
+            self._assert_error_envelope(body, error_code="VALIDATION_ERROR", path=self.BASE_URL)
             self.assertTrue(body["errors"])
 
-        # PATCH explicit null on non-nullable fields must fail with 422
         for field in ("name", "province_city", "region", "estimated_cost", "estimated_duration", "activity_type", "rating", "is_active"):
-            res_null = self.client.patch("/api/v1/travel/1", json={field: None}, headers=self.admin_headers)
+            res_null = self.client.patch(f"{self.BASE_URL}/1", json={field: None}, headers=self.admin_headers)
             self.assertEqual(res_null.status_code, 422, f"Expected 422 for PATCH {field}=None")
 
-        # Invalid path id <= 0
-        res_id = self.client.get("/api/v1/travel/0", headers=self.admin_headers)
+        res_id = self.client.get(f"{self.BASE_URL}/0", headers=self.admin_headers)
         self.assertEqual(res_id.status_code, 422)
 
 
