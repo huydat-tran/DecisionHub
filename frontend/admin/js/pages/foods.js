@@ -1,7 +1,7 @@
 // DecisionHub Admin · Trang Quản lý món ăn
-// - Tải danh sách món ăn từ GET /api/v1/food?include_inactive=true
+// - Tải danh sách món ăn từ GET /api/v1/admin/food
 // - Tìm kiếm + lọc theo loại bữa ăn và trạng thái
-// - CRUD đầy đủ (GET / POST / PUT / DELETE /api/v1/food) qua ../../js/api.js
+// - CRUD đầy đủ (GET / POST / PUT / DELETE /api/v1/admin/food) qua ../../js/api.js
 
 const FOOD_MEAL_LABELS = {
   breakfast: "Bữa sáng",
@@ -132,7 +132,7 @@ async function loadFoods() {
   el.noResult.hidden = true;
 
   try {
-    const response = await api.get("/api/v1/food", { include_inactive: true });
+    const response = await api.get("/api/v1/admin/food");
     foodState.foods = Array.isArray(response.data) ? response.data : [];
     applyFilters();
   } catch (error) {
@@ -241,10 +241,10 @@ async function handleFoodSubmit(event) {
   el.formSubmit.disabled = true;
   try {
     if (id) {
-      await api.put(`/api/v1/food/${Number(id)}`, payload);
+      await api.put(`/api/v1/admin/food/${Number(id)}`, payload);
       admToast("Đã cập nhật món ăn thành công.", "success");
     } else {
-      await api.post("/api/v1/food", payload);
+      await api.post("/api/v1/admin/food", payload);
       admToast("Đã thêm món ăn thành công.", "success");
     }
     foodFormModal.hide();
@@ -288,7 +288,7 @@ async function handleFoodAction(action, id) {
 
   if (action === "view") {
     try {
-      const response = await api.get(`/api/v1/food/${id}`, { include_inactive: true });
+      const response = await api.get(`/api/v1/admin/food/${id}`);
       openFoodView((response && response.data) || food);
     } catch (error) {
       admToast(error.message || "Không tải được chi tiết món ăn.", "error");
@@ -309,7 +309,7 @@ async function handleFoodAction(action, id) {
     });
     if (!confirmed) return;
     try {
-      await api.delete(`/api/v1/food/${id}`);
+      await api.delete(`/api/v1/admin/food/${id}`);
       admToast("Đã xoá món ăn thành công.", "success");
       await loadFoods();
     } catch (error) {
