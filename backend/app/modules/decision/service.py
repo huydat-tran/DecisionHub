@@ -25,8 +25,7 @@ from app.modules.decision.decision_response import (
     ScoringResponse,
     ScoringWeights,
 )
-from app.modules.decision.engine.filters import filter_and_explain_candidates
-from app.modules.decision.engine.pipeline import MAX_EXCLUDED_DETAIL, evaluate_decision
+from app.modules.decision.engine.pipeline import evaluate_decision
 from app.modules.decision.hard_constraint_fields import (
     get_default_operators,
     get_request_field_mapping,
@@ -481,45 +480,17 @@ def recommend_food_decisions(
                 _food_to_candidate_dict(f) for f in sql_excluded_sample
             ]
 
-            if not remaining_constraints and sql_matched_dicts:
-                # Toàn bộ điều kiện bắt buộc đã được lọc ở database: chỉ chấm điểm tập hợp lệ.
-                eval_result = evaluate_decision(
-                    candidates=sql_matched_dicts,
-                    criteria=criteria,
-                    domain="food",
-                    constraints=None,
-                    user_preferences=payload.preferred_tags,
-                    limit=payload.limit,
-                )
-                if excluded_sample_dicts:
-                    _, sql_excluded_details = filter_and_explain_candidates(
-                        excluded_sample_dicts,
-                        constraints,
-                        domain="food",
-                    )
-                    excluded_detail = sql_excluded_details[:MAX_EXCLUDED_DETAIL]
-                    eval_result["excluded_candidates"] = excluded_detail
-                    eval_result["excluded_returned_count"] = len(excluded_detail)
-                eval_result["total_excluded"] = sql_excluded_count
-            else:
-                combined_dicts = sorted(
-                    sql_matched_dicts + excluded_sample_dicts,
-                    key=lambda c: c.get("id") or 0,
-                )
-                omitted_excluded_count = max(
-                    0, sql_excluded_count - len(excluded_sample_dicts)
-                )
-                eval_result = evaluate_decision(
-                    candidates=combined_dicts,
-                    criteria=criteria,
-                    domain="food",
-                    constraints=constraints,
-                    user_preferences=payload.preferred_tags,
-                    limit=payload.limit,
-                )
-                eval_result["total_excluded"] = (
-                    int(eval_result.get("total_excluded", 0)) + omitted_excluded_count
-                )
+            eval_result = evaluate_decision(
+                candidates=sql_matched_dicts,
+                criteria=criteria,
+                domain="food",
+                constraints=constraints,
+                user_preferences=payload.preferred_tags,
+                limit=payload.limit,
+                remaining_constraints=remaining_constraints,
+                pre_excluded_candidates=excluded_sample_dicts,
+                pre_excluded_count=sql_excluded_count,
+            )
     except ValueError as val_err:
         logger.error(
             "Lỗi tham số/trọng số khi thực thi Decision Engine evaluate_decision: %s",
