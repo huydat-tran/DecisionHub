@@ -1,9 +1,9 @@
 """Tests cho endpoint và service Travel Recommendation."""
 
 import sys
+import unittest
 from decimal import Decimal
 from pathlib import Path
-import unittest
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -17,8 +17,6 @@ if str(BACKEND_DIR) not in sys.path:
 from app.core.database import Base, get_db
 from app.main import app
 from app.modules.travel.models import TravelPlace, TravelRegion
-from app.modules.travel.schemas import TravelRecommendRequest
-from app.modules.decision.service import recommend_travel
 
 
 class TestTravelRecommendation(unittest.TestCase):
@@ -236,6 +234,16 @@ class TestTravelRecommendation(unittest.TestCase):
             json={"max_duration": -2.0},
         )
         self.assertEqual(res_dur.status_code, 422)
+
+    def test_list_travel_places(self) -> None:
+        """Endpoint GET /api/v1/travel trả về danh sách địa điểm khám phá."""
+        response = self.client.get("/api/v1/travel")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body.get("success"))
+        items = body.get("data", [])
+        self.assertGreaterEqual(len(items), 4)
+        self.assertTrue(any(p["name"] == "Vịnh Hạ Long" for p in items))
 
     def test_decisions_router_alias(self) -> None:
         """Endpoint /api/v1/decisions/travel/recommend hoạt động đồng nhất."""

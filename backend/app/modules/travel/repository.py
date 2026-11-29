@@ -7,10 +7,11 @@ Falls back to mock data when the DB returns no rows or raises an error.
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.modules.travel.models import TravelPlace
 from app.modules.travel.mock_data import RAW_MOCK_TRAVEL_CANDIDATES
+from app.modules.travel.models import TravelPlace
 
 
 def get_active_travel_places(db: Session) -> list[Any]:
@@ -24,6 +25,6 @@ def get_active_travel_places(db: Session) -> list[Any]:
         places = list(db.scalars(stmt).all())
         if places:
             return places
-    except Exception:  # pragma: no cover
+    except SQLAlchemyError:  # pragma: no cover
         pass
     return list(RAW_MOCK_TRAVEL_CANDIDATES)
