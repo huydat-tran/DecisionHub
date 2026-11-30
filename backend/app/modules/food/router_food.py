@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/v1/food", tags=["Food"])
 )
 def list_foods(db: Session = Depends(get_db)) -> FoodListResponse:
     """Trả về danh sách các món ăn đang hoạt động."""
-    foods = get_all_foods(db=db, include_inactive=False)
+    foods = get_all_foods(db=db)
     return FoodListResponse(message="Lấy danh sách món ăn thành công.", data=foods)
 
 
@@ -31,5 +31,5 @@ def get_food(
     db: Session = Depends(get_db),
 ) -> FoodDetailResponse:
     """Trả về thông tin chi tiết của một món ăn đang hoạt động theo ID."""
-    food = get_food_detail(db=db, food_id=food_id, include_inactive=False)
+    food = get_food_detail(db=db, food_id=food_id)
     return FoodDetailResponse(message="Lấy thông tin món ăn thành công.", data=food)

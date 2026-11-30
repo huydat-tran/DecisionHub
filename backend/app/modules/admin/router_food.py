@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.modules.food.schemas_food import (
+from app.modules.admin.schemas_food import (
     FoodCreate,
     FoodDeletedData,
     FoodDeleteResponse,
@@ -12,11 +12,11 @@ from app.modules.food.schemas_food import (
     FoodListResponse,
     FoodUpdate,
 )
-from app.modules.food.services import (
+from app.modules.admin.services_food import (
     create_food,
     delete_food,
-    get_all_foods,
-    get_food_detail,
+    get_admin_food_detail,
+    get_all_admin_foods,
     update_food,
 )
 
@@ -38,7 +38,7 @@ def list_admin_foods(
     db: Session = Depends(get_db),
 ) -> FoodListResponse:
     """Trả về toàn bộ danh sách món ăn cho trang quản trị."""
-    foods = get_all_foods(db=db, include_inactive=include_inactive)
+    foods = get_all_admin_foods(db=db, include_inactive=include_inactive)
     return FoodListResponse(message="Lấy danh sách món ăn thành công.", data=foods)
 
 
@@ -52,7 +52,7 @@ def get_admin_food(
     db: Session = Depends(get_db),
 ) -> FoodDetailResponse:
     """Trả về chi tiết món ăn theo ID (bao gồm cả món tạm ngưng)."""
-    food = get_food_detail(db=db, food_id=food_id, include_inactive=True)
+    food = get_admin_food_detail(db=db, food_id=food_id)
     return FoodDetailResponse(message="Lấy thông tin món ăn thành công.", data=food)
 
 
