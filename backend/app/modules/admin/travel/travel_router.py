@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.common.openapi import ResponsesDict, error_example, error_response
 from app.core.database import get_db
-from app.modules.admin.service.travel_service import (
+from app.modules.admin.travel.travel_service import (
     create_admin_travel_place,
     delete_admin_travel_place,
     get_admin_travel_place_detail,
