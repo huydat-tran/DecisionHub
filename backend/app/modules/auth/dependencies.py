@@ -1,11 +1,13 @@
 """Dependency lấy người dùng hiện tại từ JWT access token."""
 
+from collections.abc import Iterable
+
 import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.common.exceptions import UnauthorizedException
+from app.common.exceptions import ForbiddenException, UnauthorizedException
 from app.core.database import get_db
 from app.core.security import TOKEN_TYPE, decode_access_token
 from app.modules.users.models import User
@@ -22,6 +24,7 @@ bearer_scheme = HTTPBearer(
 
 UNAUTHORIZED_MESSAGE = "Không có quyền truy cập. Vui lòng đăng nhập."
 INVALID_TOKEN_MESSAGE = "Access token không hợp lệ hoặc đã hết hạn."
+FORBIDDEN_MESSAGE = "Bạn không có quyền truy cập chức năng này."
 
 
 def get_current_user(
@@ -55,3 +58,34 @@ def get_current_user(
         raise UnauthorizedException(INVALID_TOKEN_MESSAGE)
 
     return user
+
+
+class RoleChecker:
+    """Dependency phân quyền theo vai trò, dùng được cho mọi router.
+
+    Cách dùng trong router::
+
+        @router.get("/items")
+        def list_items(user: User = Depends(RoleChecker(["ADMIN"]))):
+            ...
+
+        @router.get("/shared")
+        def shared(user: User = Depends(RoleChecker(["USER", "ADMIN"]))):
+            ...
+
+    Cơ chế: tái sử dụng `get_current_user` để xác thực token, nên thiếu token /
+    token không hợp lệ vẫn trả 401 đúng như hiện tại. Chỉ khi đã xác thực
+    thành công mà vai trò không nằm trong danh sách cho phép mới trả 403.
+    """
+
+    def __init__(self, allowed_roles: Iterable[str]) -> None:
+        # So sánh không phân biệt hoa thường cho "admin" và "ADMIN" là như nhau.
+        self.allowed_roles = {str(role).strip().upper() for role in allowed_roles}
+
+    def __call__(self, user: User = Depends(get_current_user)) -> User:
+        """Trả về user hiện tại nếu vai trò được phép, ngược lại trả 403."""
+        role_name = user.role.name if user.role is not None else None
+        if not role_name or role_name.strip().upper() not in self.allowed_roles:
+            raise ForbiddenException(FORBIDDEN_MESSAGE)
+
+        return user
