@@ -30,8 +30,14 @@ class TestNormalization(unittest.TestCase):
 
     def test_normalize_cost_range(self) -> None:
         self.assertEqual(normalize_cost(10_000, 10_000, 50_000), 100.0)
-        self.assertEqual(normalize_cost(30_000, 10_000, 50_000), 50.0)
-        self.assertEqual(normalize_cost(50_000, 10_000, 50_000), 0.0)
+        self.assertAlmostEqual(normalize_cost(30_000, 10_000, 50_000), 100.0 * (10_000 / 30_000))
+        self.assertEqual(normalize_cost(50_000, 10_000, 50_000), 20.0)
+
+    def test_normalize_cost_zero_fallback(self) -> None:
+        # Khi min_val <= 0 hoặc value <= 0, fallback về Min-Max để tránh chia 0
+        self.assertEqual(normalize_cost(0, 0, 50_000), 100.0)
+        self.assertEqual(normalize_cost(25_000, 0, 50_000), 50.0)
+        self.assertEqual(normalize_cost(50_000, 0, 50_000), 0.0)
 
     def test_min_equals_max_returns_equal_range_score(self) -> None:
         self.assertEqual(normalize_benefit(42, 42, 42), EQUAL_RANGE_SCORE)
@@ -48,7 +54,10 @@ class TestNormalization(unittest.TestCase):
 
     def test_normalize_value_numeric_string_and_decimal(self) -> None:
         self.assertEqual(normalize_value(" 50 ", 0, 100, "benefit"), 50.0)
-        self.assertEqual(normalize_value(Decimal(30000), 10_000, 50_000, "cost"), 50.0)
+        self.assertAlmostEqual(
+            normalize_value(Decimal(30000), 10_000, 50_000, "cost"),
+            100.0 * (10_000 / 30_000),
+        )
 
     def test_invalid_direction_or_bounds_raises(self) -> None:
         with self.assertRaises(ValueError):
@@ -63,7 +72,10 @@ class TestScoreCriterion(unittest.TestCase):
     def test_score_criterion_handles_missing_without_imputing(self) -> None:
         # min=10, max=30 (None không tham gia min/max và giữ nguyên None)
         scores = score_criterion([10, None, 30, 20], "cost")
-        self.assertEqual(scores, [100.0, None, 0.0, 50.0])
+        self.assertEqual(scores[0], 100.0)
+        self.assertIsNone(scores[1])
+        self.assertAlmostEqual(scores[2], 100.0 * (10 / 30))
+        self.assertEqual(scores[3], 50.0)
 
     def test_score_criterion_all_equal_with_missing(self) -> None:
         scores = score_criterion([25_000, None, 25_000], "min")
@@ -135,16 +147,16 @@ class TestScoreCandidatesFood(unittest.TestCase):
             {"price": 100.0, "preference": 100.0, "prep_time": 100.0},
         )
 
-        # Món 2: price=0, preference=0, prep_time=0
+        # Món 2: price=40/60*100=66.67, preference=0, prep_time=10/20*100=50
         self.assertEqual(
             scored[1]["criteria_scores"],
-            {"price": 0.0, "preference": 0.0, "prep_time": 0.0},
+            {"price": 66.67, "preference": 0.0, "prep_time": 50.0},
         )
 
-        # Món 3: price=50, preference=50, prep_time=None (không tự suy diễn)
+        # Món 3: price=40/50*100=80, preference=50, prep_time=None (không tự suy diễn)
         self.assertEqual(
             scored[2]["criteria_scores"],
-            {"price": 50.0, "preference": 50.0, "prep_time": None},
+            {"price": 80.0, "preference": 50.0, "prep_time": None},
         )
 
         # Không mutate dict gốc
@@ -215,7 +227,7 @@ class TestScoreCandidatesFood(unittest.TestCase):
         self.assertNotIn("score", scored[0])
         self.assertEqual(
             scored[1]["criteria_scores"],
-            {"price": 0.0, "preference": 0.0, "prep_time": None},
+            {"price": 60.0, "preference": 0.0, "prep_time": None},
         )
         self.assertNotIn("score", scored[1])
 
@@ -253,7 +265,7 @@ class TestScoreCandidatesFood(unittest.TestCase):
         self.assertNotIn("score", scored[0])
         self.assertEqual(
             scored[1]["criteria_scores"],
-            {"estimated_cost": 0.0, "estimated_duration": 0.0, "activities": 0.0},
+            {"estimated_cost": 42.86, "estimated_duration": 50.0, "activities": 0.0},
         )
         self.assertNotIn("score", scored[1])
 
@@ -315,11 +327,11 @@ class TestTravelAdapterNormalization(unittest.TestCase):
         )
         self.assertEqual(
             scored[1]["criteria_scores"],
-            {"estimated_cost": 50.0, "estimated_duration": 50.0, "activities": 50.0},
+            {"estimated_cost": 33.33, "estimated_duration": 50.0, "activities": 50.0},
         )
         self.assertEqual(
             scored[2]["criteria_scores"],
-            {"estimated_cost": 0.0, "estimated_duration": 0.0, "activities": 100.0},
+            {"estimated_cost": 20.0, "estimated_duration": 33.33, "activities": 100.0},
         )
         for item in scored:
             self.assertNotIn("score", item)
@@ -412,7 +424,7 @@ class TestTravelAdapterNormalization(unittest.TestCase):
         )
         self.assertEqual(
             scored[1]["criteria_scores"],
-            {"estimated_cost": 0.0, "estimated_duration": 0.0, "activities": 0.0},
+            {"estimated_cost": 0.0, "estimated_duration": 33.33, "activities": 0.0},
         )
 
     def test_adapted_travel_missing_highlights_and_none_criterion_value(self) -> None:
@@ -512,12 +524,12 @@ class TestTravelAdapterNormalization(unittest.TestCase):
 
         self.assertTrue(result["has_valid_candidates"])
         ranked = result["valid_candidates"]
-        # Điểm 1: cost=100*0.6 + duration=0*0.2 + activities=0*0.2 = 60.0
-        # Điểm 2: cost=0*0.6 + duration=100*0.2 + activities=100*0.2 = 40.0
+        # Điểm 1: cost=100*0.6 + duration=33.33*0.2 + activities=0*0.2 = 66.67
+        # Điểm 2: cost=25*0.6 + duration=100*0.2 + activities=100*0.2 = 55.0
         self.assertEqual(ranked[0]["id"], 1)
-        self.assertEqual(ranked[0]["score"], 60.0)
+        self.assertEqual(ranked[0]["score"], 66.67)
         self.assertEqual(ranked[1]["id"], 2)
-        self.assertEqual(ranked[1]["score"], 40.0)
+        self.assertEqual(ranked[1]["score"], 55.0)
 
 
 if __name__ == "__main__":
