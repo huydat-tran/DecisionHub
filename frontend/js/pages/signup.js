@@ -504,6 +504,7 @@ document.getElementById('signupForm').addEventListener('submit', async function 
         });
 
         window.location.href = getRedirectUrl(data.data.user && data.data.user.role);
+    } catch (error) {
         showApiError(error, {
             alertId: "signupAlert",
             emailField: "signupEmail",
