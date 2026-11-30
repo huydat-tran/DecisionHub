@@ -9,10 +9,8 @@ import logging
 from decimal import Decimal
 from typing import Any
 
-import sqlalchemy as sa
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, raiseload, selectinload
-from sqlalchemy.sql.elements import ColumnElement
+from sqlalchemy.orm import Session, selectinload
 
 from app.modules.decision.engine.pipeline import MAX_EXCLUDED_DETAIL
 from app.modules.decision.engine.query_filter import (
@@ -243,11 +241,11 @@ def filter_candidates_in_db(
                 .order_by(*adapter.get_order_by())
             ).all()
         )
+        rows = list(db.scalars(stmt).all())
         if not rows:
             return None
-        return rows, [], 0, remaining_constraints
+        return rows, [], 0, plan.remaining_constraints
 
-    combined_sql = sa.and_(*sql_clauses)
     stmt_valid = (
         select(model)
         .options(*matched_load_opt)

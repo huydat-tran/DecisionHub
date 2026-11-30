@@ -1,9 +1,10 @@
 """Chuẩn hóa và chấm điểm tiêu chí (Bước 3 - Criteria Scoring) cho Decision Engine.
 
 Module chạy thuần Python trên danh sách ứng viên đã qua bước lọc điều kiện bắt buộc,
-không truy vấn database. Hỗ trợ chuẩn hóa Min-Max về thang [0.0, 100.0] cho cả
-chiều benefit (max) và cost (min), xử lý trường hợp biên min == max và giữ nguyên
-trạng thái thiếu cho dữ liệu bị thiếu (không tự suy diễn điểm).
+không truy vấn database. Hỗ trợ chuẩn hóa Min-Max về thang [0.0, 100.0] cho chiều
+benefit (max) và chuẩn hóa tỷ lệ nghịch `100 * (min_val / value)` cho chiều cost (min),
+xử lý trường hợp biên min == max và giữ nguyên trạng thái thiếu cho dữ liệu bị thiếu
+(không tự suy diễn điểm).
 
 Ứng viên được chuẩn hóa về dict phẳng trước khi chấm điểm, để Ranking đọc được
 `id`/`name`/`price`... ở cấp ngoài cùng (xem `_to_candidate_dict`).
@@ -136,12 +137,20 @@ def normalize_benefit(value: float, min_val: float, max_val: float) -> float:
 
 
 def normalize_cost(value: float, min_val: float, max_val: float) -> float:
-    """Chuẩn hóa tiêu chí cost (càng nhỏ càng tốt) về thang [0.0, 100.0]."""
+    """Chuẩn hóa tiêu chí cost (càng nhỏ càng tốt) theo tỷ lệ nghịch về thang [0.0, 100.0].
+
+    Công thức: `100.0 * (min_val / value)` khi `min_val > 0` và `value > 0`.
+    - Khi tất cả giá trị bằng nhau (`min_val == max_val`): trả về `EQUAL_RANGE_SCORE` (100.0).
+    - Khi gặp giá trị `<= 0` (`min_val <= 0` hoặc `value <= 0`): fallback an toàn về Min-Max
+      để tránh `ZeroDivisionError` hoặc tỷ lệ âm.
+    """
     if min_val > max_val:
         raise ValueError(f"min_val ({min_val}) không thể lớn hơn max_val ({max_val})")
     if min_val == max_val:
         return EQUAL_RANGE_SCORE
-    return _clamp_score(100.0 * (max_val - value) / (max_val - min_val))
+    if value <= 0 or min_val <= 0:
+        return _clamp_score(100.0 * (max_val - value) / (max_val - min_val))
+    return _clamp_score(100.0 * (min_val / value))
 
 
 def normalize_value(
