@@ -27,7 +27,7 @@
       <a class="dh-nav-link" href="food.html">
         <span class="dh-nav-icon">✦</span> Khám phá món ăn
       </a>
-      <a class="dh-nav-link active" href="travel.html">
+      <a class="dh-nav-link active" href="travel.html" aria-current="page">
         <span class="dh-nav-icon">⌖</span> Khám phá du lịch
       </a>
       <a class="dh-nav-link" href="food-results.html">
@@ -79,166 +79,138 @@
         <div>
           <p class="dh-eyebrow">Phân hệ P1 · WhereShouldITravel</p>
           <h1 class="dh-page-title">Khám phá du lịch (Travel)</h1>
-          <p class="dh-page-description">Tìm kiếm địa điểm du lịch theo vùng miền, chi phí tham khảo, thời lượng chuyến đi và trải nghiệm mong muốn theo DecisionHub.md.</p>
+          <p class="dh-page-description">Danh sách các điểm đến du lịch nổi bật trên toàn quốc. Tìm kiếm nhanh theo tên địa điểm, tỉnh thành hoặc chuyển sang trang gợi ý theo tiêu chí WSM.</p>
         </div>
         <div class="d-flex gap-2">
           <span class="dh-status dh-status-info">Phạm vi cơ bản P1</span>
         </div>
       </div>
 
-      <!-- Form nhập ngân sách, thời lượng, sở thích & bộ lọc Travel -->
-      <section class="dh-card mb-4" aria-labelledby="travel-filter-heading">
-        <div class="dh-card-header">
+      <!-- Khu vực hiển thị danh sách điểm đến du lịch -->
+      <section class="dh-card" aria-labelledby="travel-catalog-heading">
+        <div class="dh-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
-            <h2 id="travel-filter-heading" class="dh-section-title mb-0" style="font-size:16px;">Tiêu chí tìm kiếm & gợi ý điểm đến</h2>
-            <small class="dh-muted">Nhập ngân sách dự kiến, thời lượng chuyến đi và sở thích trải nghiệm</small>
+            <h2 id="travel-catalog-heading" class="dh-section-title mb-0" style="font-size:16px;">Khám Phá Điểm Đến Du Lịch</h2>
+            <small class="dh-muted" id="travel-catalog-count">Đang tải danh sách điểm đến...</small>
           </div>
-          <div>
-            <span class="dh-status dh-status-info">Bộ lọc thông minh</span>
-          </div>
+          <a
+            href="travel-results.html"
+            class="dh-btn dh-btn-sm dh-btn-primary"
+            style="text-decoration:none;"
+          >
+            ✈ Gợi ý du lịch theo tiêu chí
+          </a>
         </div>
         <div class="dh-card-body">
-          <form id="travel-filter-form" onsubmit="return false;" novalidate>
-            <!-- Hàng 1: Từ khóa tìm kiếm & Vùng miền -->
-            <div class="row g-3 mb-3">
-              <div class="col-12 col-lg-7">
+          <!-- Thanh tìm kiếm nhanh & bộ lọc vùng miền -->
+          <div class="travel-catalog-toolbar mb-4">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-md-5">
                 <div class="dh-field mb-0">
-                  <label class="dh-label" for="travel-search-input">Tìm kiếm theo tên địa điểm hoặc tỉnh thành</label>
                   <input
-                    id="travel-search-input"
+                    id="travel-catalog-search"
                     class="dh-input"
                     type="search"
-                    placeholder="VD: Hạ Long, Hội An, Đà Lạt, Phú Quốc, Ninh Bình..."
-                    aria-label="Tìm kiếm địa điểm"
+                    placeholder="Tìm nhanh theo tên điểm đến hoặc tỉnh thành..."
+                    aria-label="Tìm kiếm điểm đến"
                   >
                 </div>
               </div>
-              <div class="col-12 col-lg-5">
-                <div class="dh-field mb-0">
-                  <label class="dh-label">Vùng miền</label>
-                  <div class="dh-chip-group mb-0" id="chip-travel-regions">
-                    <span class="dh-chip active" data-region="all">Toàn quốc</span>
-                    <span class="dh-chip" data-region="bac">Miền Bắc</span>
-                    <span class="dh-chip" data-region="trung">Miền Trung</span>
-                    <span class="dh-chip" data-region="nam">Miền Nam</span>
-                    <span class="dh-chip" data-region="tay-nguyen">Tây Nguyên</span>
-                    <span class="dh-chip" data-region="tay-nam-bo">Tây Nam Bộ</span>
-                  </div>
+              <div class="col-12 col-md-4">
+                <div class="dh-chip-group mb-0" id="chip-catalog-regions">
+                  <button type="button" class="dh-chip active" data-region="all">Toàn quốc</button>
+                  <button type="button" class="dh-chip" data-region="Bắc">Miền Bắc</button>
+                  <button type="button" class="dh-chip" data-region="Trung">Miền Trung</button>
+                  <button type="button" class="dh-chip" data-region="Nam">Miền Nam</button>
+                  <button type="button" class="dh-chip" data-region="Tây Nguyên">Tây Nguyên</button>
+                  <button type="button" class="dh-chip" data-region="Tây Nam Bộ">Tây Nam Bộ</button>
                 </div>
+              </div>
+              <div class="col-12 col-md-3 text-md-end">
+                <select id="travel-catalog-sort" class="dh-select" aria-label="Sắp xếp điểm đến">
+                  <option value="default">Sắp xếp: Mặc định</option>
+                  <option value="cost-asc">Chi phí: Thấp đến cao</option>
+                  <option value="cost-desc">Chi phí: Cao đến thấp</option>
+                  <option value="rating-desc">Đánh giá cao nhất</option>
+                  <option value="duration-asc">Thời lượng: Ngắn nhất</option>
+                </select>
               </div>
             </div>
-
-            <!-- Hàng 2: Form 3 tiêu chí chính (Ngân sách, Thời lượng, Sở thích) -->
-            <div class="row g-3 mb-3">
-              <!-- 1. Ngân sách -->
-              <div class="col-12 col-md-4">
-                <div class="dh-field mb-0">
-                  <label class="dh-label" for="travel-max-budget">
-                    Ngân sách tối đa (VNĐ)
-                  </label>
-                  <input
-                    id="travel-max-budget"
-                    name="max_budget"
-                    class="dh-input"
-                    type="number"
-                    min="100000"
-                    step="100000"
-                    inputmode="numeric"
-                    placeholder="VD: 3000000"
-                    aria-describedby="travel-budget-help"
-                  >
-                  <span id="travel-budget-help" class="dh-help">
-                    Nhập số tiền hoặc chọn mức giá nhanh bên dưới.
-                  </span>
-                  <!-- Quick chips ngân sách -->
-                  <div class="travel-quick-budget" id="chip-travel-budgets">
-                    <span class="dh-chip active" data-budget="all">Tất cả</span>
-                    <span class="dh-chip" data-budget="1000000">&lt; 1 triệu</span>
-                    <span class="dh-chip" data-budget="3000000">1 - 3 triệu</span>
-                    <span class="dh-chip" data-budget="5000000">3 - 5 triệu</span>
-                    <span class="dh-chip" data-budget="5000001">&gt; 5 triệu</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 2. Thời lượng -->
-              <div class="col-12 col-md-4">
-                <div class="dh-field mb-0">
-                  <label class="dh-label" for="travel-duration-select">
-                    Thời lượng chuyến đi
-                  </label>
-                  <select id="travel-duration-select" name="duration" class="dh-select" aria-label="Chọn thời lượng chuyến đi">
-                    <option value="all">-- Tất cả thời lượng --</option>
-                    <option value="1">Đi trong ngày (&lt; 12 giờ)</option>
-                    <option value="2-3">2 - 3 ngày (24 - 48 giờ)</option>
-                    <option value="4-5">4 - 5 ngày (&gt; 48 giờ)</option>
-                  </select>
-                  <span class="dh-help">Ước tính thời gian lưu trú và di chuyển.</span>
-                </div>
-              </div>
-
-              <!-- 3. Sở thích -->
-              <div class="col-12 col-md-4">
-                <div class="dh-field mb-0">
-                  <label class="dh-label" for="travel-preference-select">
-                    Sở thích & Phong cách trải nghiệm
-                  </label>
-                  <select id="travel-preference-select" name="preference" class="dh-select" aria-label="Chọn sở thích trải nghiệm">
-                    <option value="all">-- Tất cả sở thích --</option>
-                    <option value="bien">🏖️ Nghỉ dưỡng biển</option>
-                    <option value="thien-nhien">🌲 Khám phá thiên nhiên</option>
-                    <option value="van-hoa">🏛️ Văn hóa lịch sử & Di sản</option>
-                    <option value="giai-tri">🎡 Vui chơi giải trí & Check-in</option>
-                    <option value="chua-lanh">🌿 Nghỉ dưỡng & Chữa lành</option>
-                  </select>
-                  <span class="dh-help">Lựa chọn phong cách du lịch mong muốn.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Nút hành động -->
-            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-              <button id="btn-travel-search" class="dh-btn dh-btn-primary" type="button">
-                🔍 Tìm kiếm & Gợi ý điểm đến
-              </button>
-              <button id="btn-travel-reset" class="dh-btn dh-btn-outline" type="button">
-                Đặt lại bộ lọc
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- Khu vực hiển thị kết quả Travel -->
-      <section class="dh-card" aria-labelledby="travel-results-title">
-        <div class="dh-card-header">
-          <div>
-            <h2 id="travel-results-title" class="dh-section-title mb-0" style="font-size:16px;">Khu vực hiển thị kết quả điểm đến</h2>
-            <small class="dh-muted" id="travel-results-count">Hiển thị các địa điểm gợi ý</small>
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <label for="travel-sort-select" class="dh-label mb-0 d-none d-sm-inline" style="font-size:12px; white-space:nowrap;">Xếp hạng:</label>
-            <select id="travel-sort-select" class="dh-select" style="width:auto; padding: 4px 8px; font-size:12px;" aria-label="Xếp hạng điểm đến">
-              <option value="wsm">★ Xếp hạng WSM (Mặc định)</option>
-              <option value="cost-asc">💰 Chi phí: Thấp đến cao</option>
-              <option value="cost-desc">💎 Chi phí: Cao đến thấp</option>
-              <option value="rating-desc">⭐ Đánh giá cao nhất</option>
-            </select>
+
+          <!-- Loading state -->
+          <div id="travel-loading" class="dh-empty-state py-5" aria-live="polite" aria-busy="true">
+            <div class="spinner-border text-success mb-3" role="status" aria-hidden="true"></div>
+            <div class="dh-empty-title">Đang tải danh sách điểm đến du lịch...</div>
+            <p class="dh-empty-desc mb-4">Hệ thống đang đồng bộ dữ liệu điểm đến từ máy chủ DecisionHub.</p>
           </div>
-        </div>
-        <div class="dh-card-body">
+
           <!-- Empty state -->
-          <div id="travel-empty" class="dh-empty-state d-none">
-            <div class="dh-empty-icon">🏖️</div>
-            <div class="dh-empty-title">Không tìm thấy địa điểm phù hợp</div>
-            <p class="dh-empty-desc">Không có điểm đến nào khớp với ngân sách, thời lượng hoặc sở thích bạn đã chọn. Hãy thử nới rộng điều kiện tìm kiếm.</p>
-            <button class="dh-btn dh-btn-sm dh-btn-outline" id="btn-travel-empty-reset">Đặt lại bộ lọc</button>
+          <div id="travel-empty" class="dh-empty-state d-none" aria-live="polite">
+            <div class="dh-empty-icon" aria-hidden="true">🏖️</div>
+            <div class="dh-empty-title">Không tìm thấy điểm đến phù hợp</div>
+            <p class="dh-empty-desc">Không có điểm đến nào khớp với từ khóa hoặc vùng miền bạn đã chọn.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" id="btn-travel-empty-reset">
+                ↻ Đặt lại bộ lọc
+              </button>
+              <a href="travel-results.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">
+                ✈ Tìm điểm đến theo tiêu chí
+              </a>
+            </div>
           </div>
 
-          <!-- Grid kết quả địa điểm -->
-          <div id="travel-results-grid" class="row g-4"></div>
+          <!-- Error state -->
+          <div id="travel-error" class="dh-empty-state d-none" role="alert">
+            <div class="dh-empty-icon" aria-hidden="true">⚠️</div>
+            <div class="dh-empty-title">Không thể tải danh sách điểm đến</div>
+            <p class="dh-empty-desc" id="travel-error-message">Đã xảy ra lỗi khi kết nối với máy chủ. Vui lòng thử lại.</p>
+            <button type="button" class="dh-btn dh-btn-primary dh-btn-sm" id="btn-travel-retry">↻ Thử lại</button>
+          </div>
+
+          <!-- Grid danh sách điểm đến -->
+          <div id="travel-catalog-grid" class="row g-4 d-none"></div>
         </div>
       </section>
+
+      <!-- Modal xem chi tiết điểm đến du lịch -->
+      <div id="detail_travel" class="travel-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+        <article class="travel-detail-modal card border-0">
+          <div class="travel-modal-image-wrapper">
+            <img src="../assets/images/travel/halong.jpg" alt="Chi tiết điểm đến" id="detailTravelImage" class="travel-modal-img">
+            <div class="image-gradient-overlay"></div>
+            <span class="category-badge" id="detailTravelRegion">Miền Bắc</span>
+            <button type="button" class="detail-close-btn" id="btnCloseTravelDetail" aria-label="Đóng chi tiết">✕</button>
+          </div>
+          <div class="card-body p-4 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex align-items-center justify-content-between mb-2" style="font-size:0.85rem;">
+                <span class="fw-bold text-success" id="detailTravelPrice">0 ₫</span>
+                <span class="text-secondary fw-medium" id="detailTravelDuration">⏱️ 0 giờ</span>
+              </div>
+              <h3 class="travel-title fw-bold mb-1" id="detailTravelTitle">Tên điểm đến</h3>
+              <div class="travel-location mb-3 text-muted" style="font-size:13px;">
+                <span>📍</span> <span id="detailTravelLocation">Tỉnh thành</span> · <span id="detailTravelActivity" class="badge bg-light text-dark border">Loại hình</span>
+              </div>
+              <p class="travel-desc text-muted mb-3" id="detailTravelDesc" style="font-size:13px;line-height:1.6;"></p>
+              <div>
+                <h4 class="text-uppercase fw-bold text-secondary mb-2" style="font-size:0.75rem;letter-spacing:0.05em;" id="detailHighlightsTitle">
+                  Trải nghiệm & Hoạt động nổi bật
+                </h4>
+                <div class="d-flex flex-wrap gap-1" id="detailHighlightsList"></div>
+              </div>
+            </div>
+            <div class="pt-3 mt-3 border-top d-flex align-items-center justify-content-between">
+              <div class="d-flex align-items-center gap-1" style="font-size:14px;font-weight:600;">
+                <span style="color:var(--dh-warning);">⭐</span> <span id="detailTravelRating">4.5</span> / 5.0
+              </div>
+              <a href="travel-results.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">
+                ✈ Đề xuất điểm đến theo tiêu chí
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </main>
 </div>
@@ -251,4 +223,3 @@
 <script src="../js/pages/travel.js"></script>
 </body>
 </html>
-

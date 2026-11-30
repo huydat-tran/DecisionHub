@@ -6,15 +6,14 @@ Phù hợp với Use Case DecisionHub Travel:
 - UC03: Smart Recommendation (Lọc điều kiện cứng ngân sách, thời lượng, khu vực; chấm điểm WSM; tie-breaker).
 """
 
+import enum
 from datetime import datetime
 from decimal import Decimal
-import enum
 
 from sqlalchemy import (
     BigInteger,
     Boolean,
     DateTime,
-    Enum as SAEnum,
     Index,
     Integer,
     Numeric,
@@ -22,6 +21,9 @@ from sqlalchemy import (
     Text,
     func,
     text,
+)
+from sqlalchemy import (
+    Enum as SAEnum,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 

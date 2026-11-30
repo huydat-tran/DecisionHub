@@ -7,6 +7,7 @@ and provides CRUD operations for travel place management.
 from typing import Any
 
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.modules.travel.mock_data import RAW_MOCK_TRAVEL_CANDIDATES
@@ -24,7 +25,7 @@ def get_active_travel_places(db: Session) -> list[Any]:
         places = list(db.scalars(stmt).all())
         if places:
             return places
-    except Exception:  # pragma: no cover
+    except SQLAlchemyError:  # pragma: no cover
         pass
     return list(RAW_MOCK_TRAVEL_CANDIDATES)
 
