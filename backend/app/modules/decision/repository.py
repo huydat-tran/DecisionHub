@@ -9,6 +9,7 @@ import logging
 from decimal import Decimal
 from typing import Any
 
+import sqlalchemy as sa
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -241,11 +242,11 @@ def filter_candidates_in_db(
                 .order_by(*adapter.get_order_by())
             ).all()
         )
-        rows = list(db.scalars(stmt).all())
         if not rows:
             return None
-        return rows, [], 0, plan.remaining_constraints
+        return rows, [], 0, remaining_constraints
 
+    combined_sql = sa.and_(*sql_clauses)
     stmt_valid = (
         select(model)
         .options(*matched_load_opt)
@@ -406,6 +407,5 @@ def get_decision_by_id_and_user(
         Decision.user_id == user_id,
     )
     return db.scalar(stmt)
-
 
 

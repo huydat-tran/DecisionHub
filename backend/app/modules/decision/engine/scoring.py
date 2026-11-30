@@ -14,9 +14,10 @@ Tiêu chí `preference` được chấm riêng theo cơ chế khớp tag (không
 thang điểm của các tiêu chí khác trước khi đưa vào WSM.
 """
 
+import json
+import math
 from collections.abc import Iterable, Sequence
 from decimal import Decimal
-import math
 from typing import Any
 
 from app.modules.decision.criterion_fields import resolve_criterion_field
@@ -196,13 +197,25 @@ def score_criterion(values: Sequence[Any], direction: str) -> list[float | None]
 def _normalize_tags(raw: Any) -> set[str]:
     """Chuẩn hóa danh sách tag thành set chữ thường, đã bỏ khoảng trắng và rỗng.
 
-    Hỗ trợ list/tuple/set các chuỗi và chuỗi phân tách bằng dấu phẩy (dạng cột
-    JSON lưu "spicy,vegan"). Kiểu dữ liệu khác được coi là không có tag.
+    Hỗ trợ list/tuple/set các chuỗi, chuỗi JSON (ví dụ '["cay", "chua"]')
+    và chuỗi phân tách bằng dấu phẩy (dạng "cay, chua"). Kiểu dữ liệu khác
+    được coi là không có tag.
     """
     if raw is None:
         return set()
     if isinstance(raw, str):
-        items: list[Any] = raw.split(",")
+        stripped = raw.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            try:
+                parsed = json.loads(stripped)
+                if isinstance(parsed, (list, tuple, set, frozenset)):
+                    items: list[Any] = list(parsed)
+                else:
+                    items = [parsed]
+            except (json.JSONDecodeError, TypeError, ValueError):
+                items = stripped.split(",")
+        else:
+            items = stripped.split(",")
     elif isinstance(raw, (list, tuple, set, frozenset)):
         items = list(raw)
     else:
@@ -219,15 +232,23 @@ def _normalize_tags(raw: Any) -> set[str]:
 
 
 def score_preference(candidate_tags: Any, user_preferences: Any) -> float:
-    """Tính điểm phù hợp sở thích của một ứng viên trong khoảng [0, 1].
+    """Tính điểm phù hợp sở thích/khẩu vị của một ứng viên trong khoảng [0, 1].
 
-    Công thức: `số sở thích khớp / tổng số sở thích người dùng cung cấp`.
+    Công thức:
+    Điểm khẩu vị = (Số khẩu vị trùng khớp / Tổng số khẩu vị người dùng chọn) × 100
+    - Trả về tỷ lệ [0.0, 1.0], sau đó nhân 100.0 để quy đổi về thang [0.0, 100.0].
 
+    Ví dụ: Người dùng chọn Cay và Chua:
+    - Món có cả Cay và Chua: 1.0 (100 điểm).
+    - Món chỉ có Cay hoặc Chua: 0.5 (50 điểm).
+    - Món không có khẩu vị nào trùng khớp: 0.0 (0 điểm).
+
+    Quy tắc xử lý:
     - So sánh tag không phân biệt hoa/thường và bỏ khoảng trắng thừa.
     - Tag trùng lặp chỉ được tính một lần; khớp theo đúng phần tử (không so
       khớp substring để tránh nhầm các tag khác nhau).
-    - Ứng viên không có tag → 0.0 (vẫn còn sở thích để đối chiếu).
-    - Người dùng không nêu sở thích → điểm trung tính NEUTRAL_PREFERENCE_SCORE,
+    - Ứng viên không có tag hoặc không có tag nào khớp → 0.0.
+    - Người dùng không nêu sở thích → điểm trung tính NEUTRAL_PREFERENCE_SCORE (0.5 tương đương 50 điểm),
       không ưu tiên ứng viên nào và không làm sai lệch thứ hạng.
     """
     user_tags = _normalize_tags(user_preferences)

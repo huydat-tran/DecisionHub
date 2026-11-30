@@ -4,10 +4,10 @@ Kiểm tra hàm `score_preference()` và việc tích hợp vào `score_candidat
 pipeline WSM mà không ảnh hưởng `price` và `prep_time`.
 """
 
-from decimal import Decimal
-from pathlib import Path
 import sys
 import unittest
+from decimal import Decimal
+from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
@@ -42,6 +42,31 @@ class TestScorePreferenceBasic(unittest.TestCase):
         """Tag của món không nằm trong sở thích không tính vào tử số."""
         tags = ["high_protein", "low_oil", "non_spicy", "cheese"]
         self.assertEqual(score_preference(tags, USER_PREFERENCES), 1.0)
+
+    def test_user_flavor_example_cay_va_chua(self) -> None:
+        """Ví dụ người dùng chọn Cay và Chua:
+        - Món có cả Cay và Chua: 100 điểm (1.0).
+        - Món chỉ có Cay hoặc Chua: 50 điểm (0.5).
+        - Món không có khẩu vị nào trùng khớp: 0 điểm (0.0).
+        """
+        user_pref = ["Cay", "Chua"]
+        # Có cả Cay và Chua
+        self.assertEqual(score_preference(["Cay", "Chua"], user_pref), 1.0)
+        # Chỉ có Cay
+        self.assertEqual(score_preference(["Cay"], user_pref), 0.5)
+        # Chỉ có Chua
+        self.assertEqual(score_preference(["Chua"], user_pref), 0.5)
+        # Không có khẩu vị nào trùng khớp
+        self.assertEqual(score_preference(["Mặn"], user_pref), 0.0)
+        self.assertEqual(score_preference([], user_pref), 0.0)
+        self.assertEqual(score_preference(None, user_pref), 0.0)
+
+    def test_json_string_tags_parsed_correctly(self) -> None:
+        """Tag dạng JSON string (vd: '[\"Cay\", \"Chua\"]') được parse đúng."""
+        user_pref = ["Cay", "Chua"]
+        self.assertEqual(score_preference('["Cay", "Chua"]', user_pref), 1.0)
+        self.assertEqual(score_preference('["Cay"]', user_pref), 0.5)
+        self.assertEqual(score_preference('["Mặn"]', user_pref), 0.0)
 
 
 class TestScorePreferenceEdgeCases(unittest.TestCase):

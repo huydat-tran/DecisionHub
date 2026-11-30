@@ -230,7 +230,21 @@ def _normalize_food_tags(raw: Any) -> list[str]:
     if isinstance(raw, list):
         return [str(t).strip() for t in raw if t is not None and str(t).strip()]
     if isinstance(raw, str):
-        return [t.strip() for t in raw.split(",") if t.strip()]
+        stripped = raw.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            try:
+                import json
+
+                parsed = json.loads(stripped)
+                if isinstance(parsed, list):
+                    return [
+                        str(t).strip()
+                        for t in parsed
+                        if t is not None and str(t).strip()
+                    ]
+            except (json.JSONDecodeError, TypeError, ValueError):
+                logger.debug("Không thể parse JSON tags, fallback sang split dấu phẩy")
+        return [t.strip() for t in stripped.split(",") if t.strip()]
     if isinstance(raw, (tuple, set, frozenset)):
         return [str(t).strip() for t in raw if t is not None and str(t).strip()]
     return []
