@@ -103,10 +103,6 @@ const toggleTheme = () => {
 
 // Quy ước lưu token đã có sẵn trong project (js/api.js: localStorage "token").
 
-// Sau khi đăng ký thành công thì điều hướng về trang demo giao diện.
-// Đường dẫn tương đối vì trang này nằm ở frontend/pages/.
-const POST_AUTH_REDIRECT_URL = "../demo-design-system.html";
-
 // Trang đích sau khi đăng nhập, tính từ thư mục gốc frontend.
 // - ADMIN -> Admin Dashboard (giao diện quản trị)
 // - USER  -> User Homepage (trang Tổng quan của giao diện người dùng)
@@ -493,16 +489,21 @@ document.getElementById('signupForm').addEventListener('submit', async function 
             password: password,
         });
 
+        // Đăng ký API chỉ trả về thông tin user, không trả token -> gọi login
+        // với đúng thông tin vừa nhập để phiên đăng nhập được lưu lại.
+        const data = await api.post("/auth/login", { email: email, password: password });
+        api.session.setToken(data.data.access_token);
+        api.session.setUser(data.data.user);
+
         await Swal.fire({
             icon: "success",
             title: "Đăng ký thành công!",
-            html: "Tài khoản của bạn đã được tạo thành công.",
+            html: "Tài khoản của bạn đã được tạo và đăng nhập thành công.",
             confirmButtonText: "Bắt đầu",
             customClass: { popup: "auth-success-popup" },
         });
 
-        // Đăng ký xong -> sang trang demo giao diện.
-        window.location.href = POST_AUTH_REDIRECT_URL;    } catch (error) {
+        window.location.href = getRedirectUrl(data.data.user && data.data.user.role);
         showApiError(error, {
             alertId: "signupAlert",
             emailField: "signupEmail",
