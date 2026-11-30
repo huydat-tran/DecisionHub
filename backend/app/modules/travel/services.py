@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from app.modules.travel.repository import get_active_travel_places
 from app.modules.travel.schemas import (
     RecommendedTravelResponse,
     TravelAppliedFilters,
@@ -121,3 +122,29 @@ def build_travel_decision_response(
         message = f"Đề xuất {len(items)} địa điểm du lịch phù hợp nhất."
 
     return decision_data, message
+
+
+def get_all_travel_places(db: Any) -> list[dict[str, Any]]:
+    """Lấy danh sách tất cả địa điểm du lịch đang hoạt động phục vụ hiển thị catalog."""
+    places = get_active_travel_places(db)
+    items: list[dict[str, Any]] = []
+    for p in places:
+        if isinstance(p, dict):
+            items.append(dict(p))
+        else:
+            items.append({
+                "id": p.id,
+                "destination_id": p.id,
+                "name": p.name,
+                "province_city": p.province_city,
+                "region": p.region.value if hasattr(p.region, "value") else str(p.region),
+                "estimated_cost": p.estimated_cost,
+                "estimated_duration": float(p.estimated_duration) if p.estimated_duration is not None else 0.0,
+                "activity_type": p.activity_type,
+                "highlights": p.highlights_list if hasattr(p, "highlights_list") else (p.highlights.split(",") if p.highlights else []),
+                "description": p.description,
+                "image_url": p.image_url,
+                "rating": float(p.rating) if p.rating is not None else 4.5,
+                "is_active": p.is_active,
+            })
+    return items

@@ -203,14 +203,28 @@
        </div>`
       : "";
 
-    // Quick specs chips (giá, thời gian, loại bữa ăn)
+    // Quick specs chips (giá, thời gian, loại bữa ăn / thông tin du lịch)
     const specs = [];
-    if (option.price !== undefined && option.price !== null) {
-      const priceStr = Number(option.price).toLocaleString("vi-VN") + " ₫";
-      specs.push(`<span class="results-spec-chip">Giá: <strong>${priceStr}</strong></span>`);
+    const costVal = option.estimated_cost !== undefined && option.estimated_cost !== null
+      ? option.estimated_cost
+      : option.price;
+    if (costVal !== undefined && costVal !== null) {
+      const priceStr = Number(costVal).toLocaleString("vi-VN") + " ₫";
+      const lbl = option.estimated_cost !== undefined ? "Chi phí" : "Giá";
+      specs.push(`<span class="results-spec-chip">${lbl}: <strong>${priceStr}</strong></span>`);
     }
-    if (option.prep_time !== undefined && option.prep_time !== null) {
-      specs.push(`<span class="results-spec-chip">Thời gian: <strong>${option.prep_time} phút</strong></span>`);
+    const durationVal = option.estimated_duration !== undefined && option.estimated_duration !== null
+      ? option.estimated_duration
+      : option.prep_time;
+    if (durationVal !== undefined && durationVal !== null) {
+      const unit = option.estimated_duration !== undefined ? "giờ" : "phút";
+      specs.push(`<span class="results-spec-chip">Thời lượng: <strong>${durationVal} ${unit}</strong></span>`);
+    }
+    if (option.region) {
+      specs.push(`<span class="results-spec-chip">Vùng: <strong>${safeHtml(option.region)}</strong></span>`);
+    }
+    if (option.activity_type) {
+      specs.push(`<span class="results-spec-chip">Loại hình: <strong>${safeHtml(option.activity_type)}</strong></span>`);
     }
     if (option.meal_type) {
       const mealLabels = { breakfast: "Sáng", lunch: "Trưa", dinner: "Tối", snack: "Ăn vặt" };
