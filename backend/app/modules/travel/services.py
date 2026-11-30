@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from app.modules.travel.repository import get_active_travel_places
 from app.modules.travel.schemas import (
     RecommendedTravelResponse,
     TravelAppliedFilters,
@@ -125,8 +126,6 @@ def build_travel_decision_response(
 
 def get_all_travel_places(db: Any) -> list[dict[str, Any]]:
     """Lấy danh sách tất cả địa điểm du lịch đang hoạt động phục vụ hiển thị catalog."""
-    from app.modules.travel.repository import get_active_travel_places
-
     places = get_active_travel_places(db)
     items: list[dict[str, Any]] = []
     for p in places:
