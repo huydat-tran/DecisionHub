@@ -1,37 +1,43 @@
-"""Giao diện trừu tượng (Adapter) cho cơ chế chuyển đổi Hard Constraints sang SQL."""
+"""Giao diện chung cho Query Filter Adapter.
+
+Mỗi domain (Food, Travel, ...) triển khai một Adapter kế thừa `BaseQueryAdapter`
+để ánh xạ field chuẩn của Decision Engine sang SQLAlchemy model/column.
+"""
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from typing import Any
 
 from sqlalchemy.sql.elements import ColumnElement
 
 
-class QueryFilterAdapter(ABC):
-    """Định nghĩa contract ánh xạ giữa field chuẩn của domain và SQLAlchemy model."""
+class BaseQueryAdapter(ABC):
+    """Giao diện chuẩn cho Adapter truy vấn lọc tại cơ sở dữ liệu."""
 
     @property
     @abstractmethod
     def domain(self) -> str:
-        """Tên domain tương ứng trong hard_constraint_fields (vd: 'food', 'travel')."""
+        """Tên domain (ví dụ: 'food', 'travel')."""
+        ...
 
     @property
     @abstractmethod
-    def model(self) -> type[Any]:
-        """SQLAlchemy ORM model gốc của domain."""
+    def model(self) -> type:
+        """SQLAlchemy ORM Model tương ứng."""
+        ...
 
     @abstractmethod
-    def base_condition(self) -> ColumnElement[bool]:
-        """Điều kiện nền luôn áp dụng khi truy vấn ứng viên (vd: is_active=True)."""
+    def get_base_conditions(self) -> Sequence[ColumnElement[bool]]:
+        """Điều kiện cơ bản để lọc các bản ghi hợp lệ (vd: is_active=True, price>=0)."""
+        ...
 
     @abstractmethod
-    def id_column(self) -> Any:
-        """Cột khóa chính dùng để đếm và sắp xếp ổn định khi lấy mẫu bị loại."""
+    def get_order_by(self) -> Sequence[Any]:
+        """Thứ tự sắp xếp mặc định (vd: Food.id.asc())."""
+        ...
 
     @abstractmethod
-    def get_column(self, field_name: str) -> Any | None:
-        """Trả về cột SQLAlchemy tương ứng với `field_name`, hoặc None nếu cần xử lý riêng."""
-
-    def build_custom_clause(
+    def build_field_clause(
         self,
         field_name: str,
         operator: str,
@@ -39,12 +45,39 @@ class QueryFilterAdapter(ABC):
         *,
         dialect_name: str,
     ) -> ColumnElement[bool] | None:
-        """Xây dựng biểu thức SQL cho các field quan hệ/phức tạp (vd: many-to-many).
+        """Chuyển đổi một constraint thành biểu thức SQLAlchemy WHERE.
 
-        Trả về None nếu không phù hợp lọc tại SQL (để Python Filters xử lý).
+        Trả về None nếu điều kiện không phù hợp hoặc dialect không hỗ trợ
+        để chuyển cho Python lọc ở bộ nhớ.
         """
-        return None
+        ...
 
-    def load_options(self, required_fields: set[str]) -> list[Any]:
-        """Trả về danh sách SQLAlchemy loader options phù hợp với các field còn lọc ở Python."""
-        return []
+    def get_load_options(
+        self,
+        remaining_constraints: dict[str, tuple[str, Any]],
+        *,
+        for_exclusion: bool = False,
+        all_constraints: dict[str, tuple[str, Any]] | None = None,
+    ) -> Sequence[Any]:
+        """Tùy chọn tải quan hệ (options) tối ưu hóa truy vấn."""
+        return ()
+
+    def to_candidate_dict(self, entity: Any) -> dict[str, Any]:
+        """Chuyển đổi ORM entity sang dict ứng viên chuẩn cho Decision Engine."""
+        if isinstance(entity, dict):
+            return entity
+        return dict(getattr(entity, "__dict__", {}))
+
+
+# Adapter Registry theo domain
+_ADAPTER_REGISTRY: dict[str, BaseQueryAdapter] = {}
+
+
+def register_adapter(adapter: BaseQueryAdapter) -> None:
+    """Đăng ký adapter theo domain."""
+    _ADAPTER_REGISTRY[adapter.domain] = adapter
+
+
+def get_adapter(domain: str) -> BaseQueryAdapter | None:
+    """Lấy adapter đã đăng ký theo domain."""
+    return _ADAPTER_REGISTRY.get(domain)

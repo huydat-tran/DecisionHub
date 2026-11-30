@@ -12,13 +12,13 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.modules.decision.engine.filters import Constraints
 from app.modules.decision.engine.pipeline import MAX_EXCLUDED_DETAIL
 from app.modules.decision.engine.query_filter import (
-    FoodQueryFilterAdapter,
-    QueryFilterAdapter,
-    build_excluded_condition,
-    build_sql_filter_plan,
+    BaseQueryAdapter,
+    build_exclusion_condition,
+    build_sql_constraints,
+    get_adapter,
+    get_session_dialect_name,
 )
 from app.modules.decision.models import Decision, DecisionCriterion, HardConstraint
 from app.modules.food.models_food import Food
@@ -185,59 +185,61 @@ def get_criteria_by_domain(db: Session, domain: str) -> list[DecisionCriterion]:
     return rows
 
 
-def _get_session_dialect_name(db: Session) -> str:
-    """Trả về tên dialect SQLAlchemy viết thường (mysql, sqlite, ...), hoặc '' nếu là mock."""
-    bind = getattr(db, "bind", None)
-    if bind is None and hasattr(db, "get_bind"):
-        try:
-            bind = db.get_bind()
-        except Exception:
-            bind = None
-    dialect = getattr(bind, "dialect", None)
-    raw_name = getattr(dialect, "name", None)
-    return raw_name.lower() if isinstance(raw_name, str) else ""
-
-
-def execute_filtered_query(
+def filter_candidates_in_db(
     db: Session,
-    adapter: QueryFilterAdapter,
-    constraints: Constraints | None = None,
+    adapter: BaseQueryAdapter,
+    constraints: dict[str, tuple[str, Any]] | None = None,
     *,
     excluded_limit: int = MAX_EXCLUDED_DETAIL,
-) -> tuple[list[Any], list[Any], int, Constraints] | None:
-    """Thực thi truy vấn lọc ứng viên tại database thông qua Adapter và SQL Builder.
+) -> tuple[list[Any], list[Any], int, dict[str, tuple[str, Any]]] | None:
+    """Lọc trước các hard constraint tại database thông qua adapter.
 
-    Repository chỉ đảm nhận đọc dữ liệu, đếm và lấy mẫu bị loại; toàn bộ ánh xạ
-    field và dựng biểu thức điều kiện nằm trong `query_filter/`.
-
-    Trả về `(sql_matched_rows, sql_excluded_sample, sql_excluded_count, remaining_constraints)`
-    hoặc `None` nếu bảng không có ứng viên nền nào.
+    Trả về `(sql_matched_entities, sql_excluded_sample, sql_excluded_count, remaining_constraints)`
+    hoặc `None` nếu bảng không có bản ghi active nào (để Service fallback sang mock).
     """
-    dialect_name = _get_session_dialect_name(db)
-    base_cond = adapter.base_condition()
-    id_col = adapter.id_column()
+    dialect_name = get_session_dialect_name(db)
+    model = adapter.model
+    base_cond = sa.and_(*adapter.get_base_conditions())
 
     if not dialect_name:
-        stmt = (
-            select(adapter.model)
-            .options(*adapter.load_options(set(constraints or ())))
-            .where(base_cond)
-            .order_by(id_col.asc())
+        rows = list(
+            db.scalars(
+                select(model)
+                .options(
+                    *adapter.get_load_options(
+                        dict(constraints or {}),
+                        for_exclusion=False,
+                        all_constraints=constraints,
+                    )
+                )
+                .where(base_cond)
+                .order_by(*adapter.get_order_by())
+            ).all()
         )
-        rows = list(db.scalars(stmt).all())
         if not rows:
             return None
         return rows, [], 0, dict(constraints or {})
 
-    plan = build_sql_filter_plan(constraints, adapter, dialect_name=dialect_name)
-    matched_opts = adapter.load_options(set(plan.remaining_constraints))
+    sql_clauses, remaining_constraints = build_sql_constraints(
+        adapter,
+        constraints,
+        dialect_name=dialect_name,
+    )
 
-    if not plan.sql_clauses:
-        stmt = (
-            select(adapter.model)
-            .options(*matched_opts)
-            .where(base_cond)
-            .order_by(id_col.asc())
+    matched_load_opt = adapter.get_load_options(
+        remaining_constraints,
+        for_exclusion=False,
+        all_constraints=constraints,
+    )
+
+    if not sql_clauses:
+        rows = list(
+            db.scalars(
+                select(model)
+                .options(*matched_load_opt)
+                .where(base_cond)
+                .order_by(*adapter.get_order_by())
+            ).all()
         )
         rows = list(db.scalars(stmt).all())
         if not rows:
@@ -245,51 +247,55 @@ def execute_filtered_query(
         return rows, [], 0, plan.remaining_constraints
 
     stmt_valid = (
-        select(adapter.model)
-        .options(*matched_opts)
-        .where(base_cond, *plan.sql_clauses)
-        .order_by(id_col.asc())
+        select(model)
+        .options(*matched_load_opt)
+        .where(base_cond, combined_sql)
+        .order_by(*adapter.get_order_by())
     )
-    sql_matched_rows = list(db.scalars(stmt_valid).all())
+    sql_matched = list(db.scalars(stmt_valid).all())
 
-    not_matched_sql = build_excluded_condition(plan.sql_clauses)
+    not_matched_sql = build_exclusion_condition(combined_sql)
+    id_col = getattr(model, "id", None)
+    count_col = id_col if id_col is not None else sa.literal(1)
     sql_excluded_count = int(
-        db.scalar(select(func.count(id_col)).where(base_cond, not_matched_sql)) or 0
+        db.scalar(select(func.count(count_col)).where(base_cond, not_matched_sql)) or 0
     )
 
-    if not sql_matched_rows and sql_excluded_count == 0:
+    if not sql_matched and sql_excluded_count == 0:
         return None
 
     sql_excluded_sample: list[Any] = []
     if sql_excluded_count > 0 and excluded_limit > 0:
-        exc_opts = adapter.load_options(set(constraints or ()))
+        exc_load_opt = adapter.get_load_options(
+            remaining_constraints,
+            for_exclusion=True,
+            all_constraints=constraints,
+        )
         stmt_exc_sample = (
-            select(adapter.model)
-            .options(*exc_opts)
+            select(model)
+            .options(*exc_load_opt)
             .where(base_cond, not_matched_sql)
-            .order_by(id_col.asc())
+            .order_by(*adapter.get_order_by())
             .limit(excluded_limit)
         )
         sql_excluded_sample = list(db.scalars(stmt_exc_sample).all())
 
-    return (
-        sql_matched_rows,
-        sql_excluded_sample,
-        sql_excluded_count,
-        plan.remaining_constraints,
-    )
+    return sql_matched, sql_excluded_sample, sql_excluded_count, remaining_constraints
 
 
 def filter_food_candidates_in_db(
     db: Session,
-    constraints: Constraints | None = None,
+    constraints: dict[str, tuple[str, Any]] | None = None,
     *,
     excluded_limit: int = MAX_EXCLUDED_DETAIL,
-) -> tuple[list[Food], list[Food], int, Constraints] | None:
-    """Lọc trước các hard constraint phù hợp của domain Food ngay tại database."""
-    return execute_filtered_query(
+) -> tuple[list[Food], list[Food], int, dict[str, tuple[str, Any]]] | None:
+    """Lọc trước các hard constraint của Food ngay tại database thông qua FoodQueryAdapter."""
+    adapter = get_adapter("food")
+    if adapter is None:
+        raise RuntimeError("FoodQueryAdapter chưa được đăng ký trong hệ thống.")
+    return filter_candidates_in_db(
         db,
-        FoodQueryFilterAdapter(),
+        adapter,
         constraints,
         excluded_limit=excluded_limit,
     )

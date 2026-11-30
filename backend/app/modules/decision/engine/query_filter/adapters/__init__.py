@@ -1,7 +1,8 @@
-"""Domain adapters cho module query_filter."""
+"""Query filter adapters package."""
 
 from app.modules.decision.engine.query_filter.adapters.food_adapter import (
-    FoodQueryFilterAdapter,
+    FoodQueryAdapter,
+    food_query_adapter,
 )
 
-__all__ = ["FoodQueryFilterAdapter"]
+__all__ = ["FoodQueryAdapter", "food_query_adapter"]

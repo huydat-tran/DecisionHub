@@ -255,11 +255,12 @@ def _explain_constraint(
     field_name: str,
     operator: str,
     expected: Any,
+    domain: str = DEFAULT_DOMAIN,
 ) -> str:
     """Sinh chuỗi giải thích lý do cụ thể khi ứng viên vi phạm điều kiện.
 
-    Chỉ xử lý các field của domain Food (price, prep_time, meal_type, ingredients).
-    Field ngoài danh sách này trả về thông báo chung ở cuối hàm.
+    Xử lý các field đặc trưng của Food (price, prep_time, meal_type, ingredients)
+    đồng thời hỗ trợ giải thích tổng quát theo kind cho các domain mở rộng.
     """
     raw_val = _get_field(candidate, field_name)
 
@@ -316,6 +317,33 @@ def _explain_constraint(
         if operator == "in":
             return "Chứa nguyên liệu ngoài danh sách cho phép."
 
+    # Giải thích tổng quát cho các domain khác theo field kind
+    try:
+        kind = get_field_kind(domain, field_name)
+    except Exception:
+        kind = None
+
+    if kind == "number":
+        number = _to_number(raw_val)
+        if number is None:
+            return f"Trường '{field_name}' không hợp lệ hoặc thiếu dữ liệu."
+        num_str = f"{int(number)}" if number.is_integer() else f"{number:.1f}"
+        exp_num = _to_number(expected)
+        exp_str = (
+            f"{int(exp_num)}"
+            if exp_num is not None and exp_num.is_integer()
+            else str(expected)
+        )
+        if operator == "<=":
+            return f"{field_name} ({num_str}) vượt quá giới hạn tối đa ({exp_str})."
+        if operator == ">=":
+            return f"{field_name} ({num_str}) thấp hơn mức tối thiểu ({exp_str})."
+
+    elif kind == "text":
+        actual_str = _display_value(raw_val)
+        if operator == "=":
+            return f"{field_name} '{actual_str}' không khớp với yêu cầu '{_display_value(expected)}'."
+
     return f"Không thỏa mãn điều kiện bắt buộc: {field_name} {operator} {expected}."
 
 
@@ -328,7 +356,7 @@ def inspect_candidate(
     reasons: list[str] = []
     for field_name, (operator, expected) in active.items():
         if not _matches_constraint(candidate, field_name, operator, expected, domain):
-            reason = _explain_constraint(candidate, field_name, operator, expected)
+            reason = _explain_constraint(candidate, field_name, operator, expected, domain=domain)
             reasons.append(reason)
     return len(reasons) == 0, reasons
 

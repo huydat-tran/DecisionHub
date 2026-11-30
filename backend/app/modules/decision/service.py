@@ -25,7 +25,12 @@ from app.modules.decision.decision_response import (
     ScoringResponse,
     ScoringWeights,
 )
-from app.modules.decision.engine.pipeline import evaluate_decision
+from app.modules.decision.engine.filters import filter_and_explain_candidates
+from app.modules.decision.engine.pipeline import (
+    MAX_EXCLUDED_DETAIL,
+    coordinate_hybrid_decision,
+    evaluate_decision,
+)
 from app.modules.decision.hard_constraint_fields import (
     get_default_operators,
     get_request_field_mapping,
@@ -487,16 +492,16 @@ def recommend_food_decisions(
                 _food_to_candidate_dict(f) for f in sql_excluded_sample
             ]
 
-            eval_result = evaluate_decision(
-                candidates=sql_matched_dicts,
+            eval_result = coordinate_hybrid_decision(
+                sql_matched_candidates=sql_matched_dicts,
+                sql_excluded_sample=excluded_sample_dicts,
+                sql_excluded_count=sql_excluded_count,
+                remaining_constraints=remaining_constraints,
+                all_constraints=constraints,
                 criteria=criteria,
                 domain="food",
-                constraints=constraints,
                 user_preferences=payload.preferred_tags,
                 limit=payload.limit,
-                remaining_constraints=remaining_constraints,
-                pre_excluded_candidates=excluded_sample_dicts,
-                pre_excluded_count=sql_excluded_count,
             )
     except ValueError as val_err:
         logger.error(

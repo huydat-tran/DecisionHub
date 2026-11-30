@@ -1,48 +1,49 @@
-"""Chuyển đổi Hard Constraints đã chuẩn hóa sang biểu thức SQLAlchemy theo domain.
+"""Chuyển đổi các điều kiện Hard Constraints thành biểu thức SQLAlchemy.
 
-Không chứa quy tắc Hard Constraints viết riêng: sử dụng trực tiếp cấu hình từ
-`hard_constraint_fields.py` và các helper chuẩn hóa từ `engine/filters.py` để
-đảm bảo SQL và Python có cùng ngữ nghĩa so sánh.
+Module này cung cấp các helper chung để xây dựng biểu thức WHERE cho các
+field dạng số, text và điều phối việc chuyển đổi toàn bộ Constraints
+thông qua Adapter của domain tương ứng.
 """
 
-from collections.abc import Sequence
-from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
 import sqlalchemy as sa
 from sqlalchemy import func
+from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.modules.decision.engine.filters import (
-    Constraints,
-    _as_list,
-    _normalize_text,
-    _to_number,
-)
-from app.modules.decision.engine.query_filter.base import QueryFilterAdapter
-from app.modules.decision.hard_constraint_fields import (
-    get_field_kind,
-    validate_constraint,
-)
+from app.modules.decision.engine.filters import _as_list, _normalize_text, _to_number
+from app.modules.decision.engine.query_filter.base import BaseQueryAdapter
 
 
-@dataclass(frozen=True)
-class SQLFilterPlan:
-    """Kết quả phân tách Hard Constraints thành phần chạy ở SQL và phần giữ lại cho Python."""
+def get_session_dialect_name(db: Session) -> str:
+    """Trả về tên dialect SQLAlchemy viết thường (mysql, sqlite, ...), hoặc '' nếu là mock."""
+    bind = getattr(db, "bind", None)
+    if bind is None and hasattr(db, "get_bind"):
+        try:
+            bind = db.get_bind()
+        except Exception:
+            bind = None
+    dialect = getattr(bind, "dialect", None)
+    raw_name = getattr(dialect, "name", None)
+    return raw_name.lower() if isinstance(raw_name, str) else ""
 
-    sql_clauses: list[ColumnElement[bool]]
-    applied_constraints: Constraints
-    remaining_constraints: Constraints
 
-
-def _build_number_clause(
-    col: Any,
+def build_numeric_clause(
+    column: Any,
     operator: str,
     expected: Any,
+    *,
+    allow_negative: bool = False,
 ) -> ColumnElement[bool] | None:
-    """Dịch điều kiện kiểu số sang SQLAlchemy với cùng ngữ nghĩa của `filters.py`."""
-    guards = [col.is_not(None), col >= 0]
+    """Xây dựng biểu thức so sánh cho field dạng số (price, prep_time, duration, cost, ...).
+
+    Trả về None nếu giá trị không hợp lệ để Python xử lý ở bộ nhớ.
+    """
+    guards: list[ColumnElement[bool]] = [column.is_not(None)]
+    if not allow_negative:
+        guards.append(column >= 0)
 
     if operator in ("in", "not_in"):
         values = _as_list(expected)
@@ -60,7 +61,7 @@ def _build_number_clause(
         ]
         if not nums:
             return sa.false() if operator == "in" else sa.and_(*guards)
-        cmp_expr = col.in_(nums) if operator == "in" else col.not_in(nums)
+        cmp_expr = column.in_(nums) if operator == "in" else column.not_in(nums)
         return sa.and_(*guards, cmp_expr)
 
     num = _to_number(expected)
@@ -72,26 +73,29 @@ def _build_number_clause(
         else num
     )
     if operator == "<=":
-        return sa.and_(*guards, col <= bound)
+        return sa.and_(*guards, column <= bound)
     if operator == ">=":
-        return sa.and_(*guards, col >= bound)
+        return sa.and_(*guards, column >= bound)
     if operator == "=":
-        return sa.and_(*guards, col == bound)
+        return sa.and_(*guards, column == bound)
     if operator == "!=":
-        return sa.and_(*guards, col != bound)
+        return sa.and_(*guards, column != bound)
     return None
 
 
-def _build_text_clause(
-    col: Any,
+def build_text_clause(
+    column: Any,
     operator: str,
     expected: Any,
     *,
     dialect_name: str,
 ) -> ColumnElement[bool] | None:
-    """Dịch điều kiện kiểu text sang SQLAlchemy với chuẩn hóa chữ thường và trim."""
-    norm_col = func.lower(func.trim(col))
-    guards = [col.is_not(None), func.trim(col) != ""]
+    """Xây dựng biểu thức so sánh cho field dạng text (meal_type, region, ...).
+
+    Tự động chuẩn hóa chữ thường (lower + trim) và xử lý collation phù hợp.
+    """
+    norm_col = func.lower(func.trim(column))
+    guards: list[ColumnElement[bool]] = [column.is_not(None), func.trim(column) != ""]
 
     if operator in ("in", "not_in"):
         values = _as_list(expected)
@@ -126,7 +130,6 @@ def _build_text_clause(
     else:
         norm_expr = norm_col
         target = text_val
-
     if operator == "=":
         return sa.and_(*guards, norm_expr == target)
     if operator == "!=":
@@ -134,54 +137,39 @@ def _build_text_clause(
     return None
 
 
-def build_sql_filter_plan(
-    constraints: Constraints | None,
-    adapter: QueryFilterAdapter,
+def build_sql_constraints(
+    adapter: BaseQueryAdapter,
+    constraints: dict[str, tuple[str, Any]] | None,
     *,
     dialect_name: str,
-) -> SQLFilterPlan:
-    """Phân tách `constraints` thành các mệnh đề SQL thực thi được và phần còn lại cho Python."""
+) -> tuple[list[ColumnElement[bool]], dict[str, tuple[str, Any]]]:
+    """Chuyển đổi tập constraints thành biểu thức SQL WHERE qua adapter.
+
+    Returns:
+        tuple[sql_clauses, remaining_constraints]:
+        - sql_clauses: Danh sách các ColumnElement[bool] có thể lọc an toàn tại SQL.
+        - remaining_constraints: Các điều kiện chưa được lọc bằng SQL (phải lọc bằng Python).
+    """
     sql_clauses: list[ColumnElement[bool]] = []
-    applied_constraints: Constraints = {}
-    remaining_constraints: Constraints = {}
+    remaining_constraints: dict[str, tuple[str, Any]] = {}
 
     for field_name, (operator, expected) in (constraints or {}).items():
-        validate_constraint(adapter.domain, field_name, operator)
-        kind = get_field_kind(adapter.domain, field_name)
-        col = adapter.get_column(field_name)
-
-        clause: ColumnElement[bool] | None = None
-        if kind == "number" and col is not None:
-            clause = _build_number_clause(col, operator, expected)
-        elif kind == "text" and col is not None:
-            clause = _build_text_clause(
-                col, operator, expected, dialect_name=dialect_name
-            )
-
-        if clause is None:
-            clause = adapter.build_custom_clause(
-                field_name,
-                operator,
-                expected,
-                dialect_name=dialect_name,
-            )
-
+        clause = adapter.build_field_clause(
+            field_name,
+            operator,
+            expected,
+            dialect_name=dialect_name,
+        )
         if clause is None:
             remaining_constraints[field_name] = (operator, expected)
         else:
             sql_clauses.append(clause)
-            applied_constraints[field_name] = (operator, expected)
 
-    return SQLFilterPlan(
-        sql_clauses=sql_clauses,
-        applied_constraints=applied_constraints,
-        remaining_constraints=remaining_constraints,
-    )
+    return sql_clauses, remaining_constraints
 
 
-def build_excluded_condition(
-    sql_clauses: Sequence[ColumnElement[bool]],
+def build_exclusion_condition(
+    combined_sql: ColumnElement[bool],
 ) -> ColumnElement[bool]:
-    """Tạo mệnh đề phủ định chuẩn xác cho SQL 3-valued logic (NULL/UNKNOWN -> bị loại)."""
-    combined = sa.and_(*sql_clauses)
-    return sa.case((combined, sa.false()), else_=sa.true())
+    """Xây dựng điều kiện phủ định cho phương án bị loại ở SQL (xử lý 3-valued logic)."""
+    return sa.case((combined_sql, sa.false()), else_=sa.true())
