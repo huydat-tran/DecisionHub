@@ -24,7 +24,7 @@
   const form = document.getElementById("food-recommend-form");
   if (!form) return;
 
-  const maxBudge    tInput = document.getElementById("food-max-budget");
+  const maxBudgetInput = document.getElementById("food-max-budget");
   const mealTypeSelect = document.getElementById("food-meal-type");
   const maxPrepTimeInput = document.getElementById("food-max-prep-time");
   const avoidInput = document.getElementById("food-avoid-ingredients");
