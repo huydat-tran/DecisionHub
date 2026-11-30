@@ -9,6 +9,7 @@ from typing import Any
 from app.modules.decision.engine.calculator import calculate_wsm
 from app.modules.decision.engine.filters import (
     Constraints,
+    _extract_candidate_id,
     filter_and_explain_candidates,
 )
 from app.modules.decision.engine.ranking import rank_candidates
@@ -154,6 +155,73 @@ def evaluate_decision(
         "total_excluded": total_excluded,
         "excluded_returned_count": len(excluded_detail),
     }
+
+
+def coordinate_hybrid_decision(
+    sql_matched_candidates: Sequence[Any],
+    sql_excluded_sample: Sequence[Any],
+    sql_excluded_count: int,
+    remaining_constraints: Constraints | None,
+    all_constraints: Constraints | None,
+    criteria: list,
+    domain: str,
+    user_preferences: Sequence[str] | None = None,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Điều phối kết quả lọc từ SQL với logic lọc Python và hoàn tất luồng Decision Engine.
+
+    Args:
+        sql_matched_candidates: Danh sách ứng viên đã vượt qua lọc SQL.
+        sql_excluded_sample: Tập mẫu các ứng viên bị loại tại SQL (để tạo lý do giải thích).
+        sql_excluded_count: Tổng số ứng viên bị loại tại SQL.
+        remaining_constraints: Các điều kiện chưa được lọc ở SQL (phải lọc qua Python).
+        all_constraints: Toàn bộ cấu hình điều kiện (để tạo lý do giải thích cho mẫu bị loại).
+        criteria: Danh sách tiêu chí đánh giá.
+        domain: Domain đánh giá ("food", "travel", ...).
+        user_preferences: Sở thích/tag người dùng.
+        limit: Giới hạn số lượng trả về sau khi xếp hạng.
+
+    Returns:
+        dict[str, Any]: Kết quả tổng hợp nhất quán với evaluate_decision.
+    """
+    if not remaining_constraints and sql_matched_candidates:
+        eval_result = evaluate_decision(
+            candidates=sql_matched_candidates,
+            criteria=criteria,
+            domain=domain,
+            constraints=None,
+            user_preferences=user_preferences,
+            limit=limit,
+        )
+        if sql_excluded_sample and all_constraints:
+            _, sql_excluded_details = filter_and_explain_candidates(
+                sql_excluded_sample,
+                all_constraints,
+                domain=domain,
+            )
+            excluded_detail = sql_excluded_details[:MAX_EXCLUDED_DETAIL]
+            eval_result["excluded_candidates"] = excluded_detail
+            eval_result["excluded_returned_count"] = len(excluded_detail)
+        eval_result["total_excluded"] = sql_excluded_count
+        return eval_result
+
+    combined = sorted(
+        list(sql_matched_candidates) + list(sql_excluded_sample),
+        key=lambda c: _extract_candidate_id(c) or 0,
+    )
+    omitted_excluded_count = max(0, sql_excluded_count - len(sql_excluded_sample))
+    eval_result = evaluate_decision(
+        candidates=combined,
+        criteria=criteria,
+        domain=domain,
+        constraints=all_constraints,
+        user_preferences=user_preferences,
+        limit=limit,
+    )
+    eval_result["total_excluded"] = (
+        int(eval_result.get("total_excluded", 0)) + omitted_excluded_count
+    )
+    return eval_result
 
 
 def evaluate(
