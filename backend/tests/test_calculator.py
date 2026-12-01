@@ -10,6 +10,12 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.modules.decision.engine.calculator import (
+    NEUTRAL_SCORE,
+    WEIGHT_PREFERENCE,
+    WEIGHT_PREP_TIME,
+    WEIGHT_PRICE,
+    calculate_food_wsm,
+    calculate_preference_score,
     calculate_wsm,
     validate_weights,
 )
@@ -270,6 +276,109 @@ class TestCalculateWSMRoundingConsistency(unittest.TestCase):
             round(sum(v["contribution"] for v in details.values()), 2),
             result["total_score"],
         )
+
+
+class TestCalculatePreferenceScore(unittest.TestCase):
+    """Kiểm tra calculate_preference_score() và tích hợp với calculate_food_wsm()."""
+
+    def test_01_cay_va_chua_both_match_returns_100(self) -> None:
+        """1. Chọn Cay và Chua, món có cả hai → 100 điểm."""
+        self.assertEqual(
+            calculate_preference_score(["Cay", "Chua"], ["Cay", "Chua"]),
+            100.0,
+        )
+
+    def test_02_cay_va_chua_only_cay_returns_50(self) -> None:
+        """2. Chọn Cay và Chua, món chỉ có Cay → 50 điểm."""
+        self.assertEqual(
+            calculate_preference_score(["Cay"], ["Cay", "Chua"]),
+            50.0,
+        )
+
+    def test_03_cay_va_chua_only_chua_returns_50(self) -> None:
+        """3. Chọn Cay và Chua, món chỉ có Chua → 50 điểm."""
+        self.assertEqual(
+            calculate_preference_score(["Chua"], ["Cay", "Chua"]),
+            50.0,
+        )
+
+    def test_04_cay_va_chua_no_match_or_no_tags_returns_0(self) -> None:
+        """4. Chọn Cay và Chua, món không có khẩu vị trùng khớp hoặc không có tag → 0 điểm."""
+        self.assertEqual(calculate_preference_score(["Mặn"], ["Cay", "Chua"]), 0.0)
+        self.assertEqual(calculate_preference_score([], ["Cay", "Chua"]), 0.0)
+        self.assertEqual(calculate_preference_score(None, ["Cay", "Chua"]), 0.0)
+
+    def test_05_three_preferences_two_matched_returns_66_67(self) -> None:
+        """5. Chọn 3 khẩu vị, món khớp 2 → 66.67 điểm."""
+        score = calculate_preference_score(["Cay", "Chua"], ["Cay", "Chua", "Ngọt"])
+        self.assertAlmostEqual(score, 66.67, places=2)
+        self.assertEqual(round(score, 2), 66.67)
+
+    def test_06_none_preferences_returns_neutral_50(self) -> None:
+        """6. Không chọn khẩu vị (None) → 50 điểm (NEUTRAL_SCORE)."""
+        self.assertEqual(calculate_preference_score(["Cay", "Chua"], None), NEUTRAL_SCORE)
+        self.assertEqual(calculate_preference_score(None, None), NEUTRAL_SCORE)
+
+    def test_07_empty_preferences_returns_neutral_50(self) -> None:
+        """7. Không chọn khẩu vị (danh sách rỗng) → 50 điểm (NEUTRAL_SCORE)."""
+        self.assertEqual(calculate_preference_score(["Cay", "Chua"], []), NEUTRAL_SCORE)
+        self.assertEqual(
+            calculate_preference_score(["Cay", "Chua"], ["", "   "]),
+            NEUTRAL_SCORE,
+        )
+
+    def test_08_case_insensitive_matching(self) -> None:
+        """8. Khẩu vị viết hoa/thường khác nhau → vẫn khớp."""
+        self.assertEqual(
+            calculate_preference_score(["cAy", "CHUA"], ["Cay", "chua"]),
+            100.0,
+        )
+
+    def test_09_whitespace_trimmed_when_matching(self) -> None:
+        """9. Khẩu vị có khoảng trắng thừa → vẫn khớp."""
+        self.assertEqual(
+            calculate_preference_score(
+                ["  Cay  ", "\tChua\n", "Ít   dầu"],
+                ["cay", "  chua ", " ít dầu "],
+            ),
+            100.0,
+        )
+
+    def test_10_duplicate_preferences_and_tags_not_double_counted(self) -> None:
+        """10. Danh sách khẩu vị có phần tử trùng lặp → không tính trùng."""
+        # Người dùng chọn ["Cay", "cay", "Chua"] → thực chất chỉ có 2 khẩu vị: cay, chua.
+        self.assertEqual(
+            calculate_preference_score(["Cay", "CAY"], ["Cay", "cay", "Chua"]),
+            50.0,
+        )
+        self.assertEqual(
+            calculate_preference_score(["Cay", "Chua", "chua"], ["Cay", "cay", "Chua"]),
+            100.0,
+        )
+
+    def test_score_always_between_0_and_100_and_food_wsm_integration(self) -> None:
+        """Đảm bảo điểm nằm trong [0, 100] và giữ nguyên trọng số WSM Food mặc định."""
+        for tags in (None, [], ["Cay"], ["Cay", "Chua"], ["Mặn"]):
+            for prefs in (None, [], ["Cay"], ["Cay", "Chua", "Ngọt"]):
+                score = calculate_preference_score(tags, prefs)
+                self.assertGreaterEqual(score, 0.0)
+                self.assertLessEqual(score, 100.0)
+
+        self.assertEqual(WEIGHT_PRICE, 0.40)
+        self.assertEqual(WEIGHT_PREFERENCE, 0.35)
+        self.assertEqual(WEIGHT_PREP_TIME, 0.25)
+
+        result = calculate_food_wsm(
+            price=30_000,
+            prep_time=15,
+            food_tags=["Cay"],
+            budget_max=50_000,
+            max_prep_time=30,
+            preferred_tags=["Cay", "Chua"],
+        )
+        # price=40.0 (0.4 -> 16.0), preference=50.0 (0.35 -> 17.5), prep_time=50.0 (0.25 -> 12.5)
+        self.assertAlmostEqual(result.criteria_scores.preference, 50.0)
+        self.assertAlmostEqual(result.score, 46.0)
 
 
 if __name__ == "__main__":
