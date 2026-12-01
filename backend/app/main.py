@@ -11,6 +11,7 @@ from app.common.exceptions import register_exception_handlers
 from app.common.responses import success_response
 from app.core.config import settings
 from app.modules.admin.food.router_food import router as admin_food_router
+from app.modules.admin.travel.travel_router import router as admin_travel_router
 from app.modules.auth.router import router as auth_router
 from app.modules.decision.router import router as decision_router
 from app.modules.food.router_food import router as food_router
@@ -35,6 +36,7 @@ app.add_middleware(
 )
 
 # Đăng ký router cho các module nghiệp vụ
+app.include_router(admin_travel_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(food_router)

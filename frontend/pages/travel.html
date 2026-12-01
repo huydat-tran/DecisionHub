@@ -94,92 +94,34 @@
           </a>
         </nav>
 
-        <div class="dh-nav-label">Đề xuất thông minh</div>
-        <nav class="dh-nav" aria-label="Công cụ đề xuất">
-          <a class="dh-nav-link" href="food-results.html">
-            <span class="dh-nav-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M12 3l2.1 5.3L19.5 10l-5.4 1.7L12 17l-2.1-5.3L4.5 10l5.4-1.7L12 3z"
-                />
-                <path d="M18.5 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
-              </svg>
-            </span>
-            Đề xuất món ăn
-          </a>
-          <a class="dh-nav-link" href="travel-results.html">
-            <span class="dh-nav-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
-                />
-              </svg>
-            </span>
-            Đề xuất du lịch
-          </a>
-          <a class="dh-nav-link" href="history.html">
-            <span class="dh-nav-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3.5 2" />
-              </svg>
-            </span>
-            Lịch sử
-          </a>
-        </nav>
+  <!-- Main Content -->
+  <main class="dh-main">
+    <div class="dh-page">
+      <div class="dh-page-heading">
+        <div>
+          <p class="dh-eyebrow">Phân hệ P1 · WhereShouldITravel</p>
+          <h1 class="dh-page-title">Khám phá du lịch (Travel)</h1>
+          <p class="dh-page-description">Danh sách các điểm đến du lịch nổi bật trên toàn quốc. Tìm kiếm nhanh theo tên địa điểm, tỉnh thành hoặc chuyển sang trang gợi ý theo tiêu chí WSM.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <span class="dh-status dh-status-info">Phạm vi cơ bản P1</span>
+        </div>
+      </div>
 
-        <div class="dh-nav-label">Tài liệu</div>
-        <nav class="dh-nav" aria-label="Tài liệu tham khảo">
-          <a
-            class="dh-nav-link"
-            href="../docs/UI-GUIDELINES.md"
-            target="_blank"
-          >
-            <span class="dh-nav-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13z"
-                />
-                <path d="M8 7h8M8 11h6" />
-              </svg>
-            </span>
-            UI Guidelines
-          </a>
-        </nav>
-
-        <div class="dh-sidebar-bottom">
-          <div class="dh-sidebar-version">
-            <span class="dh-sidebar-version-dot" aria-hidden="true"></span>
-            <span>DecisionHub v1.1 · Travel</span>
+      <!-- Khu vực hiển thị danh sách điểm đến du lịch -->
+      <section class="dh-card" aria-labelledby="travel-catalog-heading">
+        <div class="dh-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div>
+            <h2 id="travel-catalog-heading" class="dh-section-title mb-0" style="font-size:16px;">Khám Phá Điểm Đến Du Lịch</h2>
+            <small class="dh-muted" id="travel-catalog-count">Đang tải danh sách điểm đến...</small>
           </div>
+          <a
+            href="travel-results.html"
+            class="dh-btn dh-btn-sm dh-btn-primary"
+            style="text-decoration:none;"
+          >
+            ✈ Gợi ý du lịch theo tiêu chí
+          </a>
         </div>
       </aside>
 
@@ -339,7 +281,7 @@
                     <rect x="2" y="6" width="20" height="12" rx="2" />
                     <circle cx="12" cy="12" r="2.5" />
                   </svg>
-                  chuyến đi và trải nghiệm mong muốn theo DecisionHub.md.
+                  chuyến đi và trải nghiệm mong muốn.
                   <svg
                     class="travel-hero-inline-icon"
                     viewBox="0 0 24 24"
@@ -410,6 +352,7 @@
                 </div>
               </div>
             </div>
+          </div>
 
             <!-- Empty state -->
             <div id="travel-empty" class="dh-empty-state d-none">
@@ -440,6 +383,9 @@
               >
                 Đặt lại bộ lọc
               </button>
+              <a href="travel-results.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">
+                ✈ Tìm điểm đến theo tiêu chí
+              </a>
             </div>
 
             <!-- Grid kết quả địa điểm -->

@@ -94,17 +94,17 @@ class TestWSMVerification(unittest.TestCase):
 
         # 2. Kiểm tra Phương án B (Cơm Sườn Nướng)
         cand_b = cand_map[2]
-        self.assertEqual(cand_b["total_score"], 35.0)
+        self.assertEqual(cand_b["total_score"], 69.0)
         details_b = cand_b["criteria_details"]
-        self.assertEqual(details_b["price"]["contribution"], 0.0)
+        self.assertEqual(details_b["price"]["contribution"], 24.0)
         self.assertEqual(details_b["preference"]["contribution"], 35.0)
-        self.assertEqual(details_b["prep_time"]["contribution"], 0.0)
+        self.assertEqual(details_b["prep_time"]["contribution"], 10.0)
 
         # 3. Kiểm tra Phương án C (Bún Chả Hà Nội)
         cand_c = cand_map[3]
-        self.assertEqual(cand_c["total_score"], 45.0)
+        self.assertEqual(cand_c["total_score"], 55.0)
         details_c = cand_c["criteria_details"]
-        self.assertEqual(details_c["price"]["contribution"], 20.0)
+        self.assertEqual(details_c["price"]["contribution"], 30.0)
         self.assertEqual(details_c["preference"]["contribution"], 0.0)
         self.assertEqual(details_c["prep_time"]["contribution"], 25.0)
 
@@ -126,10 +126,10 @@ class TestWSMVerification(unittest.TestCase):
             self.assertEqual(actual["id"], expected["id"])
             self.assertEqual(actual["total_score"], expected["total_score"])
 
-        # Hạng 1 phải là Phương án A, Hạng 2 là C, Hạng 3 là B
+        # Hạng 1 phải là Phương án A, Hạng 2 là B, Hạng 3 là C
         self.assertEqual(ranked[0]["name"], "Phương án A (Phở Bò Tái)")
-        self.assertEqual(ranked[1]["name"], "Phương án C (Bún Chả Hà Nội)")
-        self.assertEqual(ranked[2]["name"], "Phương án B (Cơm Sườn Nướng)")
+        self.assertEqual(ranked[1]["name"], "Phương án B (Cơm Sườn Nướng)")
+        self.assertEqual(ranked[2]["name"], "Phương án C (Bún Chả Hà Nội)")
 
     def test_03_benefit_and_cost_normalization(self) -> None:
         """STT 3: Có tiêu chí Benefit và Cost -> Chuẩn hóa đúng chiều."""
@@ -139,15 +139,15 @@ class TestWSMVerification(unittest.TestCase):
         self.assertEqual(normalize_benefit(80, 70, 90), 50.0)
         self.assertEqual(normalize_benefit(70, 70, 90), 0.0)
 
-        # Cost: value=30000 trong khoảng [30000, 50000] -> 100.0 (giá rẻ nhất), value=50000 -> 0.0
+        # Cost (tỷ lệ nghịch): value=30000 -> 100.0, value=40000 -> 75.0, value=50000 -> 60.0
         self.assertEqual(normalize_cost(30000, 30000, 50000), 100.0)
-        self.assertEqual(normalize_cost(40000, 30000, 50000), 50.0)
-        self.assertEqual(normalize_cost(50000, 30000, 50000), 0.0)
+        self.assertEqual(normalize_cost(40000, 30000, 50000), 75.0)
+        self.assertEqual(normalize_cost(50000, 30000, 50000), 60.0)
 
-        # Cost prep_time: value=10 trong [10, 25] -> 100.0 (nhanh nhất), value=25 -> 0.0
+        # Cost prep_time (tỷ lệ nghịch): value=10 -> 100.0, value=15 -> 66.6667, value=25 -> 40.0
         self.assertEqual(normalize_cost(10, 10, 25), 100.0)
-        self.assertAlmostEqual(normalize_cost(15, 10, 25), 66.666667, places=4)
-        self.assertEqual(normalize_cost(25, 10, 25), 0.0)
+        self.assertAlmostEqual(normalize_cost(15, 10, 25), 100.0 * (10 / 15), places=4)
+        self.assertEqual(normalize_cost(25, 10, 25), 40.0)
 
     def test_04_excluded_candidate_reason(self) -> None:
         """STT 4: Có phương án bị loại -> Trả về lý do bị loại cụ thể."""

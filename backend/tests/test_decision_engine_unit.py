@@ -343,20 +343,25 @@ class TestDecisionEngineNormalization(unittest.TestCase):
         self.assertEqual(normalize_benefit(60, 10, 50), 100.0)
 
     def test_normalization_cost_formula_correctness(self) -> None:
-        """Chuẩn hóa tiêu chí Cost theo công thức 100 * (max - val) / (max - min)."""
+        """Chuẩn hóa tiêu chí Cost theo công thức tỷ lệ nghịch 100 * (min / val)."""
         # min = 20000, max = 100000
         # val = 20000 (rẻ nhất) -> 100.0
-        # val = 60000 (ở giữa) -> 100 * (100k - 60k) / 80k = 50.0
-        # val = 100000 (đắt nhất) -> 0.0
+        # val = 60000 -> 100 * (20k / 60k) = 33.3333...
+        # val = 100000 (đắt nhất) -> 100 * (20k / 100k) = 20.0
+        # val = 40000 -> 100 * (20k / 40k) = 50.0
         self.assertAlmostEqual(normalize_cost(20000, 20000, 100000), 100.0)
-        self.assertAlmostEqual(normalize_cost(60000, 20000, 100000), 50.0)
-        self.assertAlmostEqual(normalize_cost(100000, 20000, 100000), 0.0)
-        self.assertAlmostEqual(normalize_cost(40000, 20000, 100000), 75.0)
+        self.assertAlmostEqual(
+            normalize_cost(60000, 20000, 100000), 100.0 * (20000 / 60000)
+        )
+        self.assertAlmostEqual(normalize_cost(100000, 20000, 100000), 20.0)
+        self.assertAlmostEqual(normalize_cost(40000, 20000, 100000), 50.0)
 
     def test_normalization_cost_clamping(self) -> None:
-        """Tiêu chí Cost: giá trị vượt biên ngoài được clamp vào [0.0, 100.0]."""
+        """Tiêu chí Cost: giá trị vượt biên được clamp vào [0.0, 100.0]."""
         self.assertEqual(normalize_cost(10000, 20000, 100000), 100.0)
-        self.assertEqual(normalize_cost(120000, 20000, 100000), 0.0)
+        self.assertAlmostEqual(
+            normalize_cost(120000, 20000, 100000), 100.0 * (20000 / 120000)
+        )
 
     def test_normalization_equal_min_max_returns_equal_range_score(self) -> None:
         """Khi min == max (tất cả giá trị bằng nhau), trả về EQUAL_RANGE_SCORE (100.0)."""
@@ -393,8 +398,11 @@ class TestDecisionEngineNormalization(unittest.TestCase):
 
         # 4. score_criterion với dãy chứa None: giữ nguyên None cho phần tử thiếu
         scores = score_criterion([20, None, 60, "abc"], "cost")
-        # min=20, max=60 -> 20 -> 100.0, 60 -> 0.0, None -> None, 'abc' -> None
-        self.assertEqual(scores, [100.0, None, 0.0, None])
+        # min=20, max=60 -> 20 -> 100.0, 60 -> 100*(20/60), None -> None, 'abc' -> None
+        self.assertEqual(scores[0], 100.0)
+        self.assertIsNone(scores[1])
+        self.assertAlmostEqual(scores[2], 100.0 * (20 / 60))
+        self.assertIsNone(scores[3])
 
         # 5. score_criterion khi toàn bộ dữ liệu bị thiếu
         self.assertEqual(score_criterion([None, None], "benefit"), [None, None])

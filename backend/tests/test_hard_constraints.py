@@ -23,6 +23,10 @@ from sqlalchemy.orm import sessionmaker
 from app.core.database import Base
 from app.modules.decision.engine.filters import filter_candidates, passes_hard_constraints
 from app.modules.decision.engine.pipeline import MAX_EXCLUDED_DETAIL, evaluate, evaluate_decision
+from app.modules.decision.engine.query_filter import (
+    FoodQueryFilterAdapter,
+    build_sql_filter_plan,
+)
 from app.modules.decision.hard_constraint_fields import (
     DOMAIN_CONSTRAINT_CONFIG,
     SUPPORTED_OPERATORS,
@@ -863,6 +867,77 @@ class TestDatabaseHardConstraintOptimization(unittest.TestCase):
         resp_empty_db = recommend_food_decisions(db=self.db, payload=req)
         self.assertFalse(resp_empty_db.has_valid_candidates)
         self.assertEqual(resp_empty_db.total_excluded, 3)
+
+    def test_sql_filter_plan_splits_mysql_vs_sqlite_and_validates_config(self) -> None:
+        """SQL Builder dùng hard_constraint_fields.py và tách đúng applied/remaining theo dialect."""
+        adapter = FoodQueryFilterAdapter()
+        constraints = {
+            "price": ("<=", 50_000),
+            "meal_type": ("=", "lunch"),
+            "ingredients": ("not_in", ["tôm"]),
+        }
+
+        mysql_plan = build_sql_filter_plan(constraints, adapter, dialect_name="mysql")
+        self.assertEqual(set(mysql_plan.applied_constraints), {"price", "meal_type", "ingredients"})
+        self.assertEqual(mysql_plan.remaining_constraints, {})
+
+        sqlite_plan = build_sql_filter_plan(constraints, adapter, dialect_name="sqlite")
+        self.assertEqual(set(sqlite_plan.applied_constraints), {"price", "meal_type"})
+        self.assertEqual(sqlite_plan.remaining_constraints, {"ingredients": ("not_in", ["tôm"])})
+
+        with self.assertRaises(ValueError):
+            build_sql_filter_plan({"flavor": ("=", "spicy")}, adapter, dialect_name="mysql")
+        with self.assertRaises(ValueError):
+            build_sql_filter_plan({"ingredients": ("<=", ["tôm"])}, adapter, dialect_name="mysql")
+
+    def test_pipeline_hybrid_mode_avoids_double_filter_and_preserves_total_excluded(self) -> None:
+        """Pipeline không lọc lại điều kiện SQL đã xử lý, giữ nguyên total_excluded và cắt chi tiết 20."""
+        pre_matched = [
+            _food(1, "Món Hợp Lệ", price=999_000, ingredients=["thịt bò"]),  # price cố tình > budget_max để chứng minh không lọc lại
+            _food(2, "Món Bị Loại Python", price=30_000, ingredients=["tôm sú"]),
+        ]
+        pre_excluded = [
+            _food(100 + i, f"Món Loại SQL {i}", price=90_000) for i in range(1, 26)
+        ]
+        full_constraints = {
+            "price": ("<=", 50_000),
+            "ingredients": ("not_in", ["tôm"]),
+        }
+
+        result = evaluate_decision(
+            candidates=pre_matched,
+            criteria=CRITERIA,
+            domain="food",
+            constraints=full_constraints,
+            remaining_constraints={"ingredients": ("not_in", ["tôm"])},
+            pre_excluded_candidates=pre_excluded[:MAX_EXCLUDED_DETAIL],
+            pre_excluded_count=50,
+        )
+
+        self.assertTrue(result["has_valid_candidates"])
+        self.assertEqual([c["id"] for c in result["valid_candidates"]], [1])
+        self.assertEqual(result["total_excluded"], 51)
+        self.assertEqual(len(result["excluded_candidates"]), MAX_EXCLUDED_DETAIL)
+        self.assertEqual(result["excluded_candidates"][0]["id"], 2)
+
+    def test_query_filter_separation_guards(self) -> None:
+        """Repository không giữ _build_food_constraint_clause; sql_builder không import Food/Ingredient."""
+        repo_src = (BACKEND_DIR / "app" / "modules" / "decision" / "repository.py").read_text(
+            encoding="utf-8"
+        )
+        builder_src = (
+            BACKEND_DIR
+            / "app"
+            / "modules"
+            / "decision"
+            / "engine"
+            / "query_filter"
+            / "sql_builder.py"
+        ).read_text(encoding="utf-8")
+
+        self.assertNotIn("_build_food_constraint_clause", repo_src)
+        self.assertNotIn("Food", builder_src)
+        self.assertNotIn("Ingredient", builder_src)
 
 
 if __name__ == "__main__":

@@ -656,6 +656,107 @@
   .travel-page .travel-region-rail {
     width: 100%;
   }
+/* Toolbar tìm kiếm & lọc catalog */
+.travel-page .travel-catalog-toolbar {
+  padding-bottom: 8px;
+}
+
+/* Modal xem chi tiết điểm đến */
+.travel-page .travel-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 1050;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.travel-page .travel-modal-overlay.active {
+  display: flex;
+}
+
+.travel-page .travel-detail-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: var(--dh-radius-lg, 20px);
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.25);
+}
+
+.travel-page .travel-modal-image-wrapper {
+  width: 100%;
+  height: 220px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background-color: #cbd5e1;
+}
+
+.travel-page .travel-modal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.travel-page .image-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.35) 0%,
+    rgba(15, 23, 42, 0) 40%,
+    rgba(15, 23, 42, 0.65) 100%
+  );
+  pointer-events: none;
+}
+
+.travel-page .category-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(22, 132, 91, 0.95);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 50rem;
+  z-index: 2;
+}
+
+.travel-page .detail-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #172b23;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 3;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.travel-page .detail-close-btn:hover {
+  background: #ffffff;
+  transform: scale(1.08);
+}
+
+
 
   .travel-page .travel-filter-actions {
     flex-direction: column;
