@@ -1,4 +1,4 @@
-"""Pydantic schemas công khai cho module Food (danh sách và chi tiết món ăn)."""
+"""Pydantic schemas cho module Food (Danh sách và Chi tiết món ăn)."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -8,26 +8,16 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 def normalize_tags(raw_tags: Any) -> list[str]:
-    """Chuẩn hóa cột JSON tags thành danh sách chuỗi sạch, không trùng lặp."""
+    """Chuẩn hóa cột JSON tags thành danh sách chuỗi sạch."""
     if raw_tags is None:
         return []
     if isinstance(raw_tags, str):
-        items = [item.strip() for item in raw_tags.split(",") if item.strip()]
-    elif isinstance(raw_tags, dict):
-        items = [str(key).strip() for key, val in raw_tags.items() if val and str(key).strip()]
-    elif isinstance(raw_tags, (list, tuple, set)):
-        items = [str(item).strip() for item in raw_tags if item is not None and str(item).strip()]
-    else:
-        return []
-
-    seen: set[str] = set()
-    result: list[str] = []
-    for item in items:
-        key = item.lower()
-        if key not in seen:
-            seen.add(key)
-            result.append(item)
-    return result
+        return [item.strip() for item in raw_tags.split(",") if item.strip()]
+    if isinstance(raw_tags, dict):
+        return [str(key).strip() for key, val in raw_tags.items() if val and str(key).strip()]
+    if isinstance(raw_tags, (list, tuple, set)):
+        return [str(item).strip() for item in raw_tags if item is not None and str(item).strip()]
+    return []
 
 
 class IngredientOut(BaseModel):
@@ -70,7 +60,7 @@ class FoodOut(BaseModel):
 
 
 class FoodListResponse(BaseModel):
-    """Response chuẩn cho API lấy danh sách món ăn."""
+    """Response chuẩn cho API lấy danh sách tất cả món ăn."""
 
     success: bool = True
     message: str
@@ -78,7 +68,7 @@ class FoodListResponse(BaseModel):
 
 
 class FoodDetailResponse(BaseModel):
-    """Response chuẩn cho API chi tiết / tạo / cập nhật món ăn."""
+    """Response chuẩn cho API chi tiết món ăn."""
 
     success: bool = True
     message: str

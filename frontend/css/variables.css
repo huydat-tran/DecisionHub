@@ -1,97 +1,55 @@
 :root {
-  /* Premium Editorial Food Discovery – Emerald Identity */
-  --primary: #059669;
-  --primary-dark: #047857;
-  --primary-hover: #065f46;
+  /* Brand */
+  --dh-primary: #16845B;
+  --dh-primary-hover: #116B49;
+  --dh-primary-active: #0D583C;
+  --dh-primary-soft: #E8F5EF;
+  --dh-primary-soft-hover: #D9EEE3;
 
-  --secondary: #10b981;
-  --accent: #34d399;
+  /* Surfaces */
+  --dh-bg: #F5F8F6;
+  --dh-surface: #FFFFFF;
+  --dh-surface-subtle: #F8FBF9;
+  --dh-sidebar-bg: #FFFFFF;
 
-  --background: #fafcfa;
-  --surface: #ffffff;
-  --surface-subtle: #f6faf7;
+  /* Text */
+  --dh-text: #172B23;
+  --dh-text-muted: #66776F;
+  --dh-text-subtle: #8A9991;
+  --dh-text-inverse: #FFFFFF;
 
-  --text-primary: #172b24;
-  --text-secondary: #64748b;
-
-  --border: #e7eee9;
-
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-
-  --gradient-primary: linear-gradient(
-    110deg,
-    #047857 0%,
-    #059669 48%,
-    #34d399 100%
-  );
-
-  --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.04);
-  --shadow-md: 0 8px 24px rgba(6, 78, 59, 0.07);
-  --shadow-lg: 0 16px 38px rgba(6, 78, 59, 0.1);
-  --shadow-primary: 0 8px 20px rgba(5, 150, 105, 0.22);
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-
-  /* Derived Soft Surfaces & Neutral Borders */
-  --primary-soft: #eef9f3;
-  --primary-soft-hover: #dff4e9;
-  --border-strong: #d5e2da;
-  --text-subtle: #8b9e96;
-
-  /* Compatibility Aliases (--dh-*) for existing User Frontend pages */
-  --dh-primary: var(--primary);
-  --dh-primary-hover: var(--primary-dark);
-  --dh-primary-active: var(--primary-hover);
-  --dh-primary-soft: var(--primary-soft);
-  --dh-primary-soft-hover: var(--primary-soft-hover);
-  --dh-gradient-primary: var(--gradient-primary);
-
-  --dh-bg: var(--background);
-  --dh-surface: var(--surface);
-  --dh-surface-subtle: var(--surface-subtle);
-  --dh-sidebar-bg: var(--surface);
-
-  --dh-text: var(--text-primary);
-  --dh-text-muted: var(--text-secondary);
-  --dh-text-subtle: var(--text-subtle);
-  --dh-text-inverse: #ffffff;
-
-  --dh-border: var(--border);
-  --dh-border-strong: var(--border-strong);
-  --dh-success: var(--success);
-  --dh-success-soft: #eef9f3;
-  --dh-warning: var(--warning);
-  --dh-warning-soft: #fffbeb;
-  --dh-danger: var(--danger);
-  --dh-danger-soft: #fef2f2;
-  --dh-info: #0284c7;
-  --dh-info-soft: #f0f9ff;
+  /* Borders and states */
+  --dh-border: #E3EBE6;
+  --dh-border-strong: #CCD9D1;
+  --dh-success: #16845B;
+  --dh-success-soft: #E8F5EF;
+  --dh-warning: #B7791F;
+  --dh-warning-soft: #FFF6E5;
+  --dh-danger: #C2413B;
+  --dh-danger-soft: #FDEDEC;
+  --dh-info: #2876A8;
+  --dh-info-soft: #EAF3F9;
 
   /* Typography */
-  --dh-font: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --dh-font: "Roboto", Arial, sans-serif;
   --dh-font-size-xs: 12px;
   --dh-font-size-sm: 13px;
   --dh-font-size-base: 14px;
   --dh-font-size-lg: 16px;
 
   /* Shape and elevation */
-  --dh-radius-sm: var(--radius-sm);
-  --dh-radius-md: var(--radius-md);
-  --dh-radius-lg: var(--radius-lg);
-  --dh-radius-xl: var(--radius-xl);
-  --dh-shadow-sm: var(--shadow-sm);
-  --dh-shadow-md: var(--shadow-md);
+  --dh-radius-sm: 7px;
+  --dh-radius-md: 9px;
+  --dh-radius-lg: 14px;
+  --dh-radius-xl: 18px;
+  --dh-shadow-sm: 0 1px 3px rgba(23, 43, 35, .05);
+  --dh-shadow-md: 0 8px 24px rgba(23, 43, 35, .07);
 
   /* Layout */
   --dh-navbar-height: 68px;
-  --dh-sidebar-width: 256px;
-  --dh-page-padding: 36px;
+  --dh-sidebar-width: 248px;
+  --dh-page-padding: 28px;
 
   /* Motion */
-  --dh-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --dh-transition: 160ms ease;
 }
