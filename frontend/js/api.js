@@ -39,6 +39,9 @@ let redirectingToLogin = false;
 // Thư mục gốc frontend (chứa index.html), ví dụ "/frontend/".
 function frontendRootDir() {
   const path = window.location.pathname;
+  // Trang trong frontend/admin/pages/ -> gốc vẫn là frontend/ (không phải frontend/admin/).
+  const adminIdx = path.indexOf("/admin/pages/");
+  if (adminIdx !== -1) return path.slice(0, adminIdx + 1);
   const idx = path.indexOf("/pages/");
   if (idx !== -1) return path.slice(0, idx + 1);
   return path.slice(0, path.lastIndexOf("/") + 1);
