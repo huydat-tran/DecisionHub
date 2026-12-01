@@ -16,7 +16,8 @@ thang điểm của các tiêu chí khác trước khi đưa vào WSM.
 
 import json
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from decimal import Decimal
 from typing import Any
 
@@ -216,7 +217,9 @@ def _normalize_tags(raw: Any) -> set[str]:
                 items = stripped.split(",")
         else:
             items = stripped.split(",")
-    elif isinstance(raw, (list, tuple, set, frozenset)):
+    elif isinstance(raw, (Sequence, AbstractSet)) and not isinstance(
+        raw, (bytes, bytearray, Mapping)
+    ):
         items = list(raw)
     else:
         return set()
@@ -225,7 +228,7 @@ def _normalize_tags(raw: Any) -> set[str]:
     for item in items:
         if item is None:
             continue
-        cleaned = str(item).strip().lower()
+        cleaned = " ".join(str(item).split()).lower()
         if cleaned:
             tags.add(cleaned)
     return tags
@@ -260,7 +263,7 @@ def score_preference(candidate_tags: Any, user_preferences: Any) -> float:
         return 0.0
 
     matched = len(user_tags & food_tags)
-    return matched / len(user_tags)
+    return max(0.0, min(1.0, matched / len(user_tags)))
 
 
 def score_candidates(

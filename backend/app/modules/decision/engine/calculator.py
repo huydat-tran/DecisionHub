@@ -107,7 +107,8 @@ def calculate_preference_score(
     Dùng chung `score_preference()` của scoring.py để chỉ có một nơi định nghĩa
     cách khớp tag (chuẩn hóa hoa/thường, khoảng trắng, trùng lặp).
     """
-    return 100.0 * score_preference(food_tags, preferred_tags)
+    raw_score = 100.0 * score_preference(food_tags, preferred_tags)
+    return max(0.0, min(100.0, raw_score))
 
 
 def calculate_prep_time_score(prep_time: float, max_prep_time: float | None) -> float:
@@ -155,7 +156,7 @@ def calculate_food_wsm(
         max_prep_time: Giới hạn thời gian chuẩn bị (None = không giới hạn).
         preferred_tags: Tag ưa thích người dùng chọn (None = không chọn).
         weights: Trọng số từ DB (load bằng load_food_weights).
-                 Nếu None → tự dùng hằng số FALLBACK.
+                Nếu None → tự dùng hằng số FALLBACK.
 
     Returns:
         FoodWSMResult: Chứa tổng điểm `score` (số thực chưa làm tròn) và chi tiết `criteria_scores`.
