@@ -103,9 +103,20 @@ const toggleTheme = () => {
 
 // Quy ước lưu token đã có sẵn trong project (js/api.js: localStorage "token").
 
-// Sau khi đăng ký / đăng nhập thành công thì điều hướng về trang demo giao diện.
-// Đường dẫn tương đối vì trang này nằm ở frontend/pages/.
-const POST_AUTH_REDIRECT_URL = "../demo-design-system.html";
+// Trang đích sau khi đăng nhập, tính từ thư mục gốc frontend.
+// - ADMIN -> Admin Dashboard (giao diện quản trị)
+// - USER  -> User Homepage (trang Tổng quan của giao diện người dùng)
+const ROLE_HOME = {
+    ADMIN: "admin/pages/dashboard.html",
+    USER: "demo-design-system.html",
+};
+
+const DEFAULT_ROLE_HOME = ROLE_HOME.USER;
+
+// Trang đích theo vai trò của user vừa đăng nhập.
+function getRoleHome(role) {
+    return ROLE_HOME[String(role || "").toUpperCase()] || DEFAULT_ROLE_HOME;
+}
 
 // Đọc tham số trên URL: ?redirect= (quay lại trang đang xem sau khi đăng nhập)
 // và ?mode=register (mở thẳng form đăng ký).
@@ -115,14 +126,22 @@ function getQueryParam(name) {
 
 // Trang cần quay lại sau khi đăng nhập.
 // Giá trị trên URL là đường dẫn tính từ thư mục gốc frontend (vd "pages/food.html").
-function getRedirectUrl() {
+// Điều hướng phụ thuộc vai trò:
+// - ADMIN -> luôn về Admin Dashboard (giao diện quản trị).
+// - USER  -> về trang đang xem nếu hợp lệ, nếu không thì về User Homepage.
+function getRedirectUrl(role) {
+  const roleHome = getRoleHome(role);
   const target = getQueryParam("redirect");
-  if (!target) return POST_AUTH_REDIRECT_URL;
+
+  // ADMIN chỉ dùng giao diện quản trị.
+  if (roleHome === ROLE_HOME.ADMIN) return api.appUrl(roleHome);
+
+  if (!target) return api.appUrl(roleHome);
   // Chỉ cho phép đường dẫn nội bộ của frontend, không chuyển ra ngoài domain.
   if (!target.startsWith("pages/") && !target.startsWith("demo-design-system.html")) {
-    return POST_AUTH_REDIRECT_URL;
+    return api.appUrl(roleHome);
   }
-  // Chuyển sang đường dẫn tương đối với thư mục pages/ của trang này.
+  // Chuyển sang đường dẫn tương đối cho thư mục pages/ của trang này.
   return api.appUrl(target);
 }
 
@@ -423,8 +442,8 @@ document.getElementById('loginForm').addEventListener('submit', async function (
             customClass: { popup: "auth-login-popup" },
         });
 
-        // Đăng nhập xong -> quay lại trang đang xem, hoặc sang trang demo giao diện.
-        window.location.href = getRedirectUrl();
+        // Đăng nhập xong -> điều hướng theo vai trò (ADMIN: Admin Dashboard, USER: User Homepage).
+        window.location.href = getRedirectUrl(data.data.user && data.data.user.role);
     } catch (error) {
         showApiError(error, {
             alertId: "loginAlert",
@@ -470,16 +489,22 @@ document.getElementById('signupForm').addEventListener('submit', async function 
             password: password,
         });
 
+        // Đăng ký API chỉ trả về thông tin user, không trả token -> gọi login
+        // với đúng thông tin vừa nhập để phiên đăng nhập được lưu lại.
+        const data = await api.post("/auth/login", { email: email, password: password });
+        api.session.setToken(data.data.access_token);
+        api.session.setUser(data.data.user);
+
         await Swal.fire({
             icon: "success",
             title: "Đăng ký thành công!",
-            html: "Tài khoản của bạn đã được tạo thành công.",
+            html: "Tài khoản của bạn đã được tạo và đăng nhập thành công.",
             confirmButtonText: "Bắt đầu",
             customClass: { popup: "auth-success-popup" },
         });
 
-        // Đăng ký xong -> sang trang demo giao diện.
-        window.location.href = POST_AUTH_REDIRECT_URL;    } catch (error) {
+        window.location.href = getRedirectUrl(data.data.user && data.data.user.role);
+    } catch (error) {
         showApiError(error, {
             alertId: "signupAlert",
             emailField: "signupEmail",

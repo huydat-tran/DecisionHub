@@ -113,12 +113,12 @@
         "prep_time": 66.67
       },
       "candidate_B": {
-        "price": 0.0,
+        "price": 60.0,
         "preference": 100.0,
-        "prep_time": 0.0
+        "prep_time": 40.0
       },
       "candidate_C": {
-        "price": 50.0,
+        "price": 75.0,
         "preference": 0.0,
         "prep_time": 100.0
       }
@@ -130,12 +130,12 @@
         "prep_time": 16.6675
       },
       "candidate_B": {
-        "price": 0.0,
+        "price": 24.0,
         "preference": 35.0,
-        "prep_time": 0.0
+        "prep_time": 10.0
       },
       "candidate_C": {
-        "price": 20.0,
+        "price": 30.0,
         "preference": 0.0,
         "prep_time": 25.0
       }
@@ -149,15 +149,15 @@
       },
       {
         "rank": 2,
-        "id": 3,
-        "name": "Phương án C (Bún Chả Hà Nội)",
-        "total_score": 45.00
+        "id": 2,
+        "name": "Phương án B (Cơm Sườn Nướng)",
+        "total_score": 69.00
       },
       {
         "rank": 3,
-        "id": 2,
-        "name": "Phương án B (Cơm Sườn Nướng)",
-        "total_score": 35.00
+        "id": 3,
+        "name": "Phương án C (Bún Chả Hà Nội)",
+        "total_score": 55.00
       }
     ]
   }
