@@ -13,6 +13,9 @@ from app.modules.food.schemas_food import (
 )
 
 MealTypeLiteral = Literal["breakfast", "lunch", "dinner", "snack"]
+# Cột foods.price có kiểu DECIMAL(10, 2) -> phần nguyên tối đa 8 chữ số (99,999,999 VND).
+MAX_FOOD_PRICE = 99_999_999
+MAX_PREP_TIME = 10_080
 
 
 def normalize_ingredients(raw_ingredients: Any) -> list[str]:
@@ -69,9 +72,14 @@ class FoodCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., min_length=1, max_length=255, description="Tên món ăn")
-    price: int = Field(..., ge=0, description="Giá tham khảo (VND)")
+    price: int = Field(..., ge=0, le=MAX_FOOD_PRICE, description="Giá tham khảo (VND)")
     meal_type: MealTypeLiteral = Field(..., description="Loại bữa ăn")
-    prep_time: int | None = Field(default=None, ge=0, description="Thời gian chuẩn bị (phút)")
+    prep_time: int | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_PREP_TIME,
+        description="Thời gian chuẩn bị (phút)",
+    )
     description: str | None = Field(default=None, max_length=1000, description="Mô tả món ăn")
     image_url: str | None = Field(default=None, max_length=500, description="URL hình ảnh")
     tags: list[str] = Field(default_factory=list, description="Danh sách nhãn")
@@ -120,9 +128,14 @@ class FoodUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str | None = Field(default=None, min_length=1, max_length=255, description="Tên món ăn")
-    price: int | None = Field(default=None, ge=0, description="Giá tham khảo (VND)")
+    price: int | None = Field(default=None, ge=0, le=MAX_FOOD_PRICE, description="Giá tham khảo (VND)")
     meal_type: MealTypeLiteral | None = Field(default=None, description="Loại bữa ăn")
-    prep_time: int | None = Field(default=None, ge=0, description="Thời gian chuẩn bị (phút)")
+    prep_time: int | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_PREP_TIME,
+        description="Thời gian chuẩn bị (phút)",
+    )
     description: str | None = Field(default=None, max_length=1000, description="Mô tả món ăn")
     image_url: str | None = Field(default=None, max_length=500, description="URL hình ảnh")
     tags: list[str] | None = Field(default=None, description="Danh sách nhãn")

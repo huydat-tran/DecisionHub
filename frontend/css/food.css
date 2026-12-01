@@ -674,6 +674,10 @@
   padding: 8px 11px;
 }
 
+.food-page .ingredient-item:only-child {
+  grid-column: 1 / -1;
+}
+
 .food-page .ingredient-name {
   font-size: 13px;
   font-weight: 500;

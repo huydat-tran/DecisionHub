@@ -51,6 +51,10 @@
   const resultsGrid     = document.getElementById("travel-results-grid");
   const resultsCount    = document.getElementById("travel-results-count");
   const emptyState      = document.getElementById("travel-empty");
+  const paginationEl    = document.getElementById("travel-pagination");
+  const topbarSearchEl  = document.getElementById("travel-topbar-search");
+
+  const ITEMS_PER_PAGE  = 6;
 
   // ── Trạng thái UI ─────────────────────────────────────────────────────────
   const state = {
@@ -59,7 +63,9 @@
     duration:   "all",
     preference: "all",
     sortBy:     "wsm",
-    lastItems:  [],     // cache kết quả để sort lại client-side
+    keyword:    "",
+    lastItems:  [],     // cache kết quả để lọc, sort và phân trang client-side
+    currentPage: 1,
   };
 
   // ── Render helpers ─────────────────────────────────────────────────────────
@@ -83,6 +89,10 @@
     if (!resultsGrid || !emptyState) return;
     resultsGrid.innerHTML = "";
     emptyState.classList.add("d-none");
+    if (paginationEl) {
+      paginationEl.innerHTML = "";
+      paginationEl.classList.add("d-none");
+    }
 
     if (mode === "loading") {
       resultsGrid.innerHTML = `
@@ -125,7 +135,27 @@
     return payload;
   }
 
-  // ── Sort client-side (trên kết quả đã có từ API) ──────────────────────────
+  // ── Lọc từ khóa & Sort client-side (trên kết quả đã có từ API) ────────────
+  function getVisibleItems() {
+    const kw = state.keyword.trim().toLowerCase();
+    const filtered = kw
+      ? state.lastItems.filter(item => {
+          const text = [
+            item.name,
+            item.province_city,
+            item.region,
+            item.description,
+            ...(item.highlights || []),
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return text.includes(kw);
+        })
+      : state.lastItems;
+    return sortItems(filtered);
+  }
+
   function sortItems(items) {
     return [...items].sort((a, b) => {
       if (state.sortBy === "cost-asc")    return a.estimated_cost - b.estimated_cost;
@@ -223,19 +253,57 @@
       </div>`;
   }
 
-  function renderResults(items) {
+  function renderPagination(totalPages) {
+    if (!paginationEl) return;
+
+    if (totalPages <= 1) {
+      paginationEl.innerHTML = "";
+      paginationEl.classList.add("d-none");
+      return;
+    }
+
+    const pageButtons = Array.from({ length: totalPages }, (_, index) => {
+      const p = index + 1;
+      const isActive = p === state.currentPage;
+      return `<button type="button" class="dh-btn dh-btn-sm travel-page-btn ${isActive ? "dh-btn-gradient" : "dh-btn-outline"}" data-page="${p}" ${isActive ? 'aria-current="page"' : ""}>${p}</button>`;
+    }).join("");
+
+    paginationEl.innerHTML = `
+      <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" data-page="${state.currentPage - 1}" ${state.currentPage <= 1 ? "disabled" : ""}>← Trước</button>
+      ${pageButtons}
+      <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" data-page="${state.currentPage + 1}" ${state.currentPage >= totalPages ? "disabled" : ""}>Sau →</button>
+    `;
+    paginationEl.classList.remove("d-none");
+  }
+
+  function renderResults(items, page = 1) {
     if (!resultsGrid || !emptyState || !resultsCount) return;
 
     if (!items || items.length === 0) {
       resultsGrid.innerHTML = "";
       emptyState.classList.remove("d-none");
       resultsCount.textContent = "Không tìm thấy địa điểm nào phù hợp";
+      renderPagination(0);
       return;
     }
 
     emptyState.classList.add("d-none");
-    resultsCount.textContent = `Tìm thấy ${items.length} địa điểm gợi ý (đã xếp hạng WSM)`;
-    resultsGrid.innerHTML = items.map((item, i) => renderCard(item, i + 1)).join("");
+
+    const totalPages = Math.ceil(items.length / ITEMS_PER_PAGE);
+    state.currentPage = Math.min(Math.max(1, page), totalPages);
+    const startIndex = (state.currentPage - 1) * ITEMS_PER_PAGE;
+    const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, items.length);
+    const pageItems = items.slice(startIndex, endIndex);
+
+    resultsCount.textContent =
+      totalPages > 1
+        ? `Hiển thị ${startIndex + 1}–${endIndex} / ${items.length} địa điểm gợi ý (Trang ${state.currentPage}/${totalPages})`
+        : `Tìm thấy ${items.length} địa điểm gợi ý (đã xếp hạng WSM)`;
+
+    resultsGrid.innerHTML = pageItems
+      .map((item, i) => renderCard(item, startIndex + i + 1))
+      .join("");
+    renderPagination(totalPages);
   }
 
   // ── Gọi API ────────────────────────────────────────────────────────────────
@@ -249,8 +317,7 @@
       const response = await api.post("/api/v1/travel/recommend", payload);
 
       state.lastItems = (response.data && response.data.items) ? response.data.items : [];
-      const sorted = sortItems(state.lastItems);
-      renderResults(sorted);
+      renderResults(getVisibleItems(), 1);
 
       // Thông báo kết quả
       const msg = response.message || "";
@@ -279,12 +346,14 @@
     state.duration   = "all";
     state.preference = "all";
     state.sortBy     = "wsm";
+    state.keyword    = "";
     state.lastItems  = [];
 
     if (maxBudgetInput)   maxBudgetInput.value   = "";
     if (durationSelect)   durationSelect.value   = "all";
     if (preferenceSelect) preferenceSelect.value = "all";
     if (sortSelect)       sortSelect.value       = "wsm";
+    if (topbarSearchEl)   topbarSearchEl.value   = "";
 
     regionChips.forEach(c => c.classList.toggle("active", c.dataset.region === "all"));
     budgetChips.forEach(c => c.classList.toggle("active", c.dataset.budget === "all"));
@@ -347,7 +416,31 @@
     if (sortSelect) {
       sortSelect.addEventListener("change", e => {
         state.sortBy = e.target.value;
-        renderResults(sortItems(state.lastItems));
+        renderResults(getVisibleItems(), 1);
+      });
+    }
+
+    // Tìm kiếm nhanh trên topbar
+    if (topbarSearchEl) {
+      topbarSearchEl.addEventListener("input", e => {
+        state.keyword = e.target.value;
+        renderResults(getVisibleItems(), 1);
+      });
+    }
+
+    // Phân trang
+    if (paginationEl) {
+      paginationEl.addEventListener("click", e => {
+        const btn = e.target.closest("button[data-page]");
+        if (!btn || btn.disabled) return;
+        const targetPage = Number(btn.dataset.page);
+        if (Number.isInteger(targetPage) && targetPage !== state.currentPage) {
+          renderResults(getVisibleItems(), targetPage);
+          (resultsGrid.closest(".travel-results-section") || resultsGrid).scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
       });
     }
 

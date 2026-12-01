@@ -1,6 +1,6 @@
 // Trang Khám phá món ăn (Food)
 // - Lấy danh sách món ăn từ GET /api/v1/food (đầy đủ trạng thái Loading, Empty, Error + Retry)
-// - Hỗ trợ tìm kiếm nhanh, lọc loại bữa ăn và sắp xếp trên danh sách đã tải
+// - Hỗ trợ tìm kiếm nhanh trên topbar và lọc loại bữa ăn trên danh sách đã tải
 // - Khi bấm nút "Xem chi tiết", gọi GET /api/v1/food/{id} và hiển thị modal chi tiết món ăn (#detall_food).
 
 const DEFAULT_FOOD_IMAGE = "../assets/images/foods/hihi.png";
@@ -25,12 +25,14 @@ const btnEmptyResetEl = document.getElementById("btn-food-empty-reset");
 const countEl = document.getElementById("food-results-count");
 const paginationEl = document.getElementById("food-pagination");
 const detailOverlayEl = document.getElementById("detall_food");
+const detailCardEl = detailOverlayEl
+  ? detailOverlayEl.querySelector(".food-card")
+  : null;
+const detailImgEl = document.getElementById("mainFoodImage");
 const btnCloseDetailEl = document.getElementById("btnCloseDetail");
 
-const searchInputEl = document.getElementById("food-search-input");
 const topbarSearchEl = document.getElementById("food-topbar-search");
 const mealFiltersEl = document.getElementById("food-meal-filters");
-const sortSelectEl = document.getElementById("food-sort-select");
 const clearFiltersBtnEl = document.getElementById("btn-food-clear-filters");
 
 let allFoods = [];
@@ -42,7 +44,6 @@ let isLoadingDetail = false;
 const filterState = {
   keyword: "",
   meal: "all",
-  sort: "default",
 };
 
 function formatPriceText(price) {
@@ -50,12 +51,14 @@ function formatPriceText(price) {
   return `${Number(price || 0).toLocaleString("vi-VN")} ₫`;
 }
 
+function applyImageFallback(img) {
+  if (!(img instanceof HTMLImageElement) || img.dataset.fallbackApplied) return;
+  img.dataset.fallbackApplied = "1";
+  img.src = DEFAULT_FOOD_IMAGE;
+}
+
 function hasActiveFilters() {
-  return (
-    Boolean(filterState.keyword.trim()) ||
-    filterState.meal !== "all" ||
-    filterState.sort !== "default"
-  );
+  return Boolean(filterState.keyword.trim()) || filterState.meal !== "all";
 }
 
 function setCatalogState(mode) {
@@ -71,7 +74,7 @@ function setCatalogState(mode) {
 
 function getFilteredFoods() {
   const kw = filterState.keyword.trim().toLowerCase();
-  const list = allFoods.filter((item) => {
+  return allFoods.filter((item) => {
     if (filterState.meal !== "all" && item.meal_type !== filterState.meal) {
       return false;
     }
@@ -83,21 +86,6 @@ function getFilteredFoods() {
       : "";
     return name.includes(kw) || desc.includes(kw) || tags.includes(kw);
   });
-
-  if (filterState.sort === "price-asc") {
-    return list.slice().sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-  }
-  if (filterState.sort === "price-desc") {
-    return list.slice().sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-  }
-  if (filterState.sort === "prep-asc") {
-    return list.slice().sort((a, b) => {
-      const pa = a.prep_time == null ? Number.MAX_SAFE_INTEGER : Number(a.prep_time);
-      const pb = b.prep_time == null ? Number.MAX_SAFE_INTEGER : Number(b.prep_time);
-      return pa - pb;
-    });
-  }
-  return list;
 }
 
 function renderFoodCards(foods) {
@@ -240,10 +228,7 @@ function renderPage(page) {
 function resetFilters() {
   filterState.keyword = "";
   filterState.meal = "all";
-  filterState.sort = "default";
-  if (searchInputEl) searchInputEl.value = "";
   if (topbarSearchEl) topbarSearchEl.value = "";
-  if (sortSelectEl) sortSelectEl.value = "default";
   if (mealFiltersEl) {
     mealFiltersEl.querySelectorAll("[data-meal]").forEach((chip) => {
       const active = chip.dataset.meal === "all";
@@ -257,7 +242,6 @@ function resetFilters() {
 function renderFoodDetail(food) {
   if (!detailOverlayEl) return;
 
-  const imgEl = document.getElementById("mainFoodImage");
   const mealBadgeEl = document.getElementById("detailMealBadge");
   const priceEl = document.getElementById("detailFoodPrice");
   const prepTimeEl = document.getElementById("detailFoodPrepTime");
@@ -268,9 +252,14 @@ function renderFoodDetail(food) {
   const tagTitleEl = document.getElementById("detailTagTitle");
   const tagListEl = document.getElementById("detailTagList");
 
-  if (imgEl) {
-    imgEl.src = food.image_url || DEFAULT_FOOD_IMAGE;
-    imgEl.alt = food.name || "Chi tiết món ăn";
+  if (detailImgEl) {
+    delete detailImgEl.dataset.fallbackApplied;
+    // Đặt lại ảnh mặc định trước khi đổi URL mới để tránh hiện thoáng ảnh món cũ.
+    detailImgEl.src = DEFAULT_FOOD_IMAGE;
+    detailImgEl.alt = food.name || "Chi tiết món ăn";
+    if (food.image_url) {
+      detailImgEl.src = food.image_url;
+    }
   }
   if (mealBadgeEl) {
     mealBadgeEl.textContent =
@@ -304,7 +293,8 @@ function renderFoodDetail(food) {
               </li>`,
           )
           .join("")
-      : `<li class="ingredient-item"><span class="ingredient-name">Chưa có thông tin nguyên liệu</span></li>`;
+      : `<li class="ingredient-item d-flex align-items-center"><span class="ingredient-name">Chưa có thông tin nguyên liệu</span></li>`;
+    ingListEl.scrollTop = 0;
   }
 
   const tags = Array.isArray(food.tags) ? food.tags : [];
@@ -319,6 +309,7 @@ function renderFoodDetail(food) {
       : `<li class="detail-tag-item">Chưa có nhãn</li>`;
   }
 
+  if (detailCardEl) detailCardEl.scrollTop = 0;
   detailOverlayEl.classList.add("active");
 }
 
@@ -343,19 +334,15 @@ async function showFoodDetail(foodId) {
   }
 }
 
-function handleDetailClick(event, foodId) {
-  if (event) event.preventDefault();
-  showFoodDetail(foodId);
-}
-
 function closeFoodDetail() {
   if (detailOverlayEl) {
     detailOverlayEl.classList.remove("active");
   }
 }
 
-window.handleDetailClick = handleDetailClick;
-window.showFoodDetail = showFoodDetail;
+if (detailImgEl) {
+  detailImgEl.addEventListener("error", () => applyImageFallback(detailImgEl));
+}
 
 if (gridEl) {
   gridEl.addEventListener("click", (event) => {
@@ -364,6 +351,7 @@ if (gridEl) {
     event.preventDefault();
     showFoodDetail(btn.dataset.foodId);
   });
+  gridEl.addEventListener("error", (event) => applyImageFallback(event.target), true);
 }
 
 if (btnCloseDetailEl) {
@@ -399,22 +387,10 @@ if (paginationEl) {
   });
 }
 
-function syncKeyword(value, source) {
-  filterState.keyword = value;
-  if (searchInputEl && source !== searchInputEl) searchInputEl.value = value;
-  if (topbarSearchEl && source !== topbarSearchEl) topbarSearchEl.value = value;
-  if (!isLoadingFoods && allFoods.length) renderPage(1);
-}
-
-if (searchInputEl) {
-  searchInputEl.addEventListener("input", (event) => {
-    syncKeyword(event.target.value, searchInputEl);
-  });
-}
-
 if (topbarSearchEl) {
   topbarSearchEl.addEventListener("input", (event) => {
-    syncKeyword(event.target.value, topbarSearchEl);
+    filterState.keyword = event.target.value;
+    if (!isLoadingFoods && allFoods.length) renderPage(1);
   });
 }
 
@@ -428,13 +404,6 @@ if (mealFiltersEl) {
       el.classList.toggle("active", active);
       el.setAttribute("aria-pressed", String(active));
     });
-    if (!isLoadingFoods && allFoods.length) renderPage(1);
-  });
-}
-
-if (sortSelectEl) {
-  sortSelectEl.addEventListener("change", (event) => {
-    filterState.sort = event.target.value || "default";
     if (!isLoadingFoods && allFoods.length) renderPage(1);
   });
 }

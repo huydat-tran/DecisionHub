@@ -149,32 +149,6 @@
           </a>
         </nav>
 
-        <div class="dh-nav-label">Tài liệu</div>
-        <nav class="dh-nav" aria-label="Tài liệu tham khảo">
-          <a
-            class="dh-nav-link"
-            href="../docs/UI-GUIDELINES.md"
-            target="_blank"
-          >
-            <span class="dh-nav-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13z"
-                />
-                <path d="M8 7h8M8 11h6" />
-              </svg>
-            </span>
-            UI Guidelines
-          </a>
-        </nav>
-
         <div class="dh-sidebar-bottom">
           <div class="dh-sidebar-version">
             <span class="dh-sidebar-version-dot" aria-hidden="true"></span>
@@ -221,6 +195,7 @@
                 <path d="M20 20l-3.5-3.5" />
               </svg>
               <input
+                id="travel-topbar-search"
                 class="dh-input"
                 type="search"
                 placeholder="Tìm kiếm nhanh điểm đến..."
@@ -444,6 +419,13 @@
 
             <!-- Grid kết quả địa điểm -->
             <div id="travel-results-grid" class="row g-4"></div>
+
+            <!-- Phân trang địa điểm -->
+            <nav
+              id="travel-pagination"
+              class="travel-pagination d-none"
+              aria-label="Phân trang địa điểm"
+            ></nav>
           </section>
         </div>
       </main>

@@ -11,6 +11,8 @@ const FOOD_MEAL_LABELS = {
 };
 
 const DEFAULT_FOOD_IMAGE = "../../assets/images/foods/hihi.png";
+const MAX_FOOD_PRICE = 99999999;
+const MAX_PREP_TIME = 10080;
 
 const foodState = { foods: [], filtered: [] };
 
@@ -192,8 +194,10 @@ function validateFoodForm(values) {
   if (!values.name) errors.name = "Vui lòng nhập tên món ăn.";
   if (!values.price && values.price !== 0) errors.price = "Vui lòng nhập giá tham khảo.";
   else if (Number(values.price) < 0) errors.price = "Giá không được âm.";
+  else if (Number(values.price) > MAX_FOOD_PRICE) errors.price = "Giá tham khảo tối đa là 99.999.999 VND.";
   if (!values.meal_type) errors.meal_type = "Vui lòng chọn loại bữa ăn.";
   if (values.prep_time !== "" && Number(values.prep_time) < 0) errors.prep_time = "Thời gian chuẩn bị không được âm.";
+  else if (values.prep_time !== "" && Number(values.prep_time) > MAX_PREP_TIME) errors.prep_time = "Thời gian chuẩn bị tối đa là 10.080 phút.";
   if (values.image_url && !/^https?:\/\//i.test(values.image_url)) errors.image_url = "URL hình ảnh phải bắt đầu bằng http:// hoặc https://.";
   return errors;
 }
@@ -350,6 +354,15 @@ function initFoodPage() {
     const row = button.closest("tr");
     handleFoodAction(button.dataset.action, Number(row.dataset.id));
   });
+
+  const handleImageFallback = (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = "1";
+    img.src = DEFAULT_FOOD_IMAGE;
+  };
+  el.tbody.addEventListener("error", handleImageFallback, true);
+  el.viewBody.addEventListener("error", handleImageFallback, true);
 
   loadFoods();
 }

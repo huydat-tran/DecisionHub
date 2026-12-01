@@ -4,12 +4,13 @@
    Tuân thủ UI Guidelines: Namespace .travel-page
    ========================================================== */
 
-/* Illustrated Travel Hero Banner (Overlapping Filter Card) */
+/* Illustrated Travel Hero Banner */
 .travel-page .travel-hero {
   position: relative;
   border-radius: 18px;
   overflow: hidden;
-  padding: 32px 36px 82px;
+  padding: 32px 36px;
+  margin-bottom: 28px;
   background-color: #0b2c3d;
   box-shadow: var(--shadow-md);
 }
@@ -98,104 +99,6 @@
   color: #ead7a1;
 }
 
-.travel-page .travel-hero-aside {
-  flex-shrink: 0;
-}
-
-.travel-page .travel-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: rgba(11, 37, 46, 0.54);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #f1f7f5;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-/* Search & Filter Panel (Overlapping Hero Card) */
-.travel-page .travel-filter-panel {
-  position: relative;
-  z-index: 2;
-  margin: -50px 22px 32px;
-  padding: 24px 26px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-.travel-page .travel-filter-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.travel-page .travel-filter-title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 16.5px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.travel-page .travel-filter-subtitle {
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-  font-size: 13.5px;
-}
-
-.travel-page .travel-filter-primary {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
-  gap: 18px 20px;
-  margin-bottom: 20px;
-}
-
-/* Segmented Region Rail */
-.travel-page .travel-region-rail {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-.travel-page .travel-region-rail .dh-chip {
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 500;
-  box-shadow: none;
-}
-
-.travel-page .travel-region-rail .dh-chip:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.travel-page .travel-region-rail .dh-chip.active {
-  color: #ffffff;
-  background: var(--primary);
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
-}
-
-.travel-page .travel-criteria-row {
-  margin-bottom: 20px;
-}
-
 /* Clean Select Wrapper (prevents native overflow) */
 .travel-page .travel-select-wrap {
   position: relative;
@@ -210,50 +113,6 @@
   width: 100%;
   height: 44px;
   font-size: 13.5px;
-}
-
-/* Quick Budget Pills */
-.travel-page .travel-quick-budget {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.travel-page .travel-quick-budget .dh-chip {
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-}
-
-.travel-page .travel-quick-budget .dh-chip:hover {
-  color: var(--primary-dark);
-  border-color: var(--border-strong);
-  background: var(--primary-soft);
-}
-
-.travel-page .travel-quick-budget .dh-chip.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.2);
-}
-
-.travel-page .travel-filter-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-}
-
-.travel-page .travel-search-cta {
-  min-height: 44px;
-  padding: 10px 22px;
 }
 
 /* Results Toolbar (Open Canvas, No Outer Bootstrap Card) */
@@ -609,35 +468,41 @@
   color: var(--warning);
 }
 
+/* Pagination */
+.travel-page .travel-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.travel-page .travel-page-btn {
+  min-width: 38px;
+  padding-inline: 12px;
+}
+
 /* ==========================================================
    Responsive Breakpoints
    ========================================================== */
-@media (max-width: 1199.98px) {
-  .travel-page .travel-filter-primary {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 991.98px) {
   .travel-page .travel-hero {
-    padding: 26px 24px 72px;
+    padding: 26px 24px;
+    margin-bottom: 24px;
   }
 
   .travel-page .travel-hero-content {
     flex-direction: column;
     align-items: flex-start;
   }
-
-  .travel-page .travel-filter-panel {
-    margin: -42px 14px 28px;
-  }
 }
 
 @media (max-width: 767.98px) {
   .travel-page .travel-hero {
-    padding: 22px 18px 24px;
+    padding: 22px 18px;
     border-radius: var(--radius-lg);
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
 
   .travel-page .travel-hero-title {
@@ -646,20 +511,6 @@
 
   .travel-page .travel-hero-desc {
     font-size: 13.5px;
-  }
-
-  .travel-page .travel-filter-panel {
-    margin: 0 0 24px;
-    padding: 18px 16px;
-  }
-
-  .travel-page .travel-region-rail {
-    width: 100%;
-  }
-
-  .travel-page .travel-filter-actions {
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .travel-page .travel-results-bar {

@@ -149,7 +149,7 @@
               <div class="adm-form-row">
                 <div class="adm-field">
                   <label class="adm-label" for="food-price">Giá tham khảo (VND) <span class="adm-required">*</span></label>
-                  <input type="number" class="adm-input" id="food-price" name="price" min="0" step="100" required />
+                  <input type="number" class="adm-input" id="food-price" name="price" min="0" max="99999999" step="100" required />
                   <span class="adm-error" data-error-for="food-price"></span>
                 </div>
                 <div class="adm-field">
@@ -164,7 +164,7 @@
                 </div>
                 <div class="adm-field">
                   <label class="adm-label" for="food-prep-time">Thời gian chuẩn bị (phút)</label>
-                  <input type="number" class="adm-input" id="food-prep-time" name="prep_time" min="0" step="1" />
+                  <input type="number" class="adm-input" id="food-prep-time" name="prep_time" min="0" max="10080" step="1" />
                   <span class="adm-help">Để trống nếu chưa xác định.</span>
                   <span class="adm-error" data-error-for="food-prep-time"></span>
                 </div>
