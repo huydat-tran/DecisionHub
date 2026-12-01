@@ -13,8 +13,6 @@ const DEFAULT_ACTIVITY_TYPES = [
   "Nghỉ dưỡng núi",
   "Sinh thái",
 ];
-const DEFAULT_PLACE_RATING = 4.5;
-
 const placeState = { places: [], filtered: [], activityTypes: [] };
 
 const el = {
@@ -219,6 +217,7 @@ function openPlaceForm(place) {
   document.getElementById("place-highlights").value = isEdit ? placeHighlightsToString(place.highlights) : "";
   document.getElementById("place-image-url").value = isEdit ? place.image_url || "" : "";
   document.getElementById("place-is-active").checked = isEdit ? Boolean(place.is_active) : true;
+  document.getElementById("place-rating").value = isEdit ? place.rating : "";
 
   placeFormModal.show();
 }
@@ -242,6 +241,12 @@ function validatePlaceForm(values) {
   if (values.image_url && !/^https?:\/\//i.test(values.image_url)) {
     errors.image_url = "URL hình ảnh phải bắt đầu bằng http:// hoặc https://.";
   }
+  if (values.rating !== "" && values.rating !== undefined) {
+    const rating = Number(values.rating);
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+      errors.rating = "Điểm đánh giá phải từ 1.0 đến 5.0.";
+    }
+  }
   return errors;
 }
 
@@ -256,6 +261,7 @@ const PLACE_FIELD_BY_API_NAME = {
   description: "place-description",
   highlights: "place-highlights",
   image_url: "place-image-url",
+  rating: "place-rating",
   is_active: "place-is-active",
 };
 
@@ -316,9 +322,6 @@ async function handlePlaceSubmit(event) {
   if (Object.keys(errors).length) return;
 
   const id = document.getElementById("place-id").value;
-  const current = id
-    ? placeState.places.find((item) => item.id === Number(id))
-    : null;
 
   // Payload theo đúng TravelPlaceCreateRequest / TravelPlaceUpdateRequest của backend.
   const payload = {
@@ -333,7 +336,10 @@ async function handlePlaceSubmit(event) {
     image_url: values.image_url || null,
     is_active: Boolean(values.is_active),
   };
-  if (!current) payload.rating = DEFAULT_PLACE_RATING;
+  // Rating: để trống khi tạo mới thì backend dùng mặc định; khi sửa thì giữ nguyên giá trị cũ.
+  if (values.rating !== "" && values.rating !== undefined) {
+    payload.rating = Number(values.rating);
+  }
 
   placeSubmitting = true;
   el.formSubmit.disabled = true;
