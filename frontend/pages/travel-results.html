@@ -17,38 +17,86 @@
   <!-- Sidebar điều hướng chuẩn -->
   <aside class="dh-sidebar">
     <a class="dh-brand" href="../demo-design-system.html">
-      <span class="dh-brand-mark">D</span>
-      <span class="dh-brand-name">DecisionHub</span>
+      <span class="dh-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+          <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+        </svg>
+      </span>
+      <span class="dh-brand-text">
+        <span class="dh-brand-name">DecisionHub</span>
+        <span class="dh-brand-tagline">Decision Workspace</span>
+      </span>
     </a>
-    <div class="dh-nav-label">Workspace</div>
+
+    <div class="dh-nav-label">Khám phá</div>
     <nav class="dh-nav" aria-label="Điều hướng chính">
       <a class="dh-nav-link" href="../demo-design-system.html">
-        <span class="dh-nav-icon">⌂</span> Tổng quan
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+          </svg>
+        </span>
+        Tổng quan
       </a>
       <a class="dh-nav-link" href="food.html">
-        <span class="dh-nav-icon">✦</span> Khám phá món ăn
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11h16" />
+            <path d="M5 11a7 7 0 0 0 14 0" />
+            <path d="M8 18h8" />
+            <path d="M12 4v3M8.5 5.5l1 2M15.5 5.5l-1 2" />
+          </svg>
+        </span>
+        Khám phá món ăn
       </a>
       <a class="dh-nav-link" href="travel.html">
-        <span class="dh-nav-icon">⌖</span> Khám phá du lịch
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="10" r="3" />
+            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+          </svg>
+        </span>
+        Khám phá du lịch
       </a>
+    </nav>
+
+    <div class="dh-nav-label">Đề xuất thông minh</div>
+    <nav class="dh-nav" aria-label="Công cụ đề xuất">
       <a class="dh-nav-link" href="food-results.html">
-        <span class="dh-nav-icon">☰</span> Đề xuất món ăn
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l2.1 5.3L19.5 10l-5.4 1.7L12 17l-2.1-5.3L4.5 10l5.4-1.7L12 3z" />
+            <path d="M18.5 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+          </svg>
+        </span>
+        Đề xuất món ăn
       </a>
       <a class="dh-nav-link active" href="travel-results.html" aria-current="page">
-        <span class="dh-nav-icon">✈</span> Đề xuất du lịch
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+          </svg>
+        </span>
+        Đề xuất du lịch
       </a>
       <a class="dh-nav-link" href="history.html">
-        <span class="dh-nav-icon">◷</span> Lịch sử
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+        </span>
+        Lịch sử
       </a>
     </nav>
-    <div class="dh-nav-label">Tài liệu</div>
-    <nav class="dh-nav">
-      <a class="dh-nav-link" href="../docs/UI-GUIDELINES.md" target="_blank">
-        <span class="dh-nav-icon">📘</span> UI Guidelines
-      </a>
-    </nav>
+
     <div class="dh-sidebar-bottom">
-      <div class="px-2 text-muted" style="font-size:12px;">DecisionHub v1.1 · Recommendation Module</div>
+      <div class="dh-sidebar-version">
+        <span class="dh-sidebar-version-dot" aria-hidden="true"></span>
+        <span>DecisionHub v1.1 · Recommendation</span>
+      </div>
     </div>
   </aside>
 
