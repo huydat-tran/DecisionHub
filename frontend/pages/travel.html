@@ -1,76 +1,98 @@
 <!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Khám phá du lịch (Travel) – DecisionHub</title>
-  <link rel="icon" href="../assets/images/logo.svg">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/common.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/travel.css">
-</head>
-<body class="travel-page">
-<div class="dh-app">
-  <!-- Sidebar điều hướng chuẩn -->
-  <aside class="dh-sidebar">
-    <a class="dh-brand" href="../demo-design-system.html">
-      <span class="dh-brand-mark">D</span>
-      <span class="dh-brand-name">DecisionHub</span>
-    </a>
-    <div class="dh-nav-label">Workspace</div>
-    <nav class="dh-nav" aria-label="Điều hướng chính">
-      <a class="dh-nav-link" href="../demo-design-system.html">
-        <span class="dh-nav-icon">⌂</span> Tổng quan
-      </a>
-      <a class="dh-nav-link" href="food.html">
-        <span class="dh-nav-icon">✦</span> Khám phá món ăn
-      </a>
-      <a class="dh-nav-link active" href="travel.html" aria-current="page">
-        <span class="dh-nav-icon">⌖</span> Khám phá du lịch
-      </a>
-      <a class="dh-nav-link" href="food-results.html">
-        <span class="dh-nav-icon">☰</span> Đề xuất món ăn
-      </a>
-      <a class="dh-nav-link" href="travel-results.html">
-        <span class="dh-nav-icon">✈</span> Đề xuất du lịch
-      </a>
-      <a class="dh-nav-link" href="history.html">
-        <span class="dh-nav-icon">◷</span> Lịch sử
-      </a>
-    </nav>
-    <div class="dh-nav-label">Tài liệu</div>
-    <nav class="dh-nav">
-      <a class="dh-nav-link" href="../docs/UI-GUIDELINES.md" target="_blank">
-        <span class="dh-nav-icon">📘</span> UI Guidelines
-      </a>
-    </nav>
-    <div class="dh-sidebar-bottom">
-      <div class="px-2 text-muted" style="font-size:12px;">DecisionHub v1.1 · Travel Module</div>
-    </div>
-  </aside>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Khám phá du lịch (Travel) – DecisionHub</title>
+    <link rel="icon" href="../assets/images/logo.svg" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/common.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/travel.css" />
+  </head>
+  <body class="travel-page">
+    <div class="dh-app">
+      <!-- Sidebar điều hướng chuẩn -->
+      <aside class="dh-sidebar">
+        <a class="dh-brand" href="../demo-design-system.html">
+          <span class="dh-brand-mark" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </span>
+          <span class="dh-brand-text">
+            <span class="dh-brand-name">DecisionHub</span>
+            <span class="dh-brand-tagline">Decision Workspace</span>
+          </span>
+        </a>
 
-  <!-- Navbar chuẩn -->
-  <header class="dh-navbar">
-    <div class="dh-navbar-left">
-      <button class="dh-icon-button d-lg-none" data-sidebar-toggle aria-label="Mở menu" aria-expanded="false">☰</button>
-      <div class="dh-navbar-search">
-        <input class="dh-input" type="search" placeholder="Tìm kiếm nhanh..." aria-label="Tìm kiếm">
-      </div>
-    </div>
-    <div class="dh-navbar-right">
-      <a href="../demo-design-system.html" class="dh-btn dh-btn-sm dh-btn-outline" style="text-decoration:none;">⬅ Về Tổng quan</a>
-      <a href="profile.html" class="dh-user-chip d-none" data-user-chip>
-        <span class="dh-avatar" data-user-avatar>DH</span>
-        <span class="dh-user-name">
-          <strong class="d-block" style="font-size:13px" data-user-name>Thành viên</strong>
-          <small class="dh-muted" data-user-role>Thành viên</small>
-        </span>
-      </a>
-      <a href="signup.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;" data-login-btn>Đăng nhập</a>
-    </div>
-  </header>
+        <div class="dh-nav-label">Khám phá</div>
+        <nav class="dh-nav" aria-label="Điều hướng chính">
+          <a class="dh-nav-link" href="../demo-design-system.html">
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+              </svg>
+            </span>
+            Tổng quan
+          </a>
+          <a class="dh-nav-link" href="food.html">
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 11h16" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M8 18h8" />
+                <path d="M12 4v3M8.5 5.5l1 2M15.5 5.5l-1 2" />
+              </svg>
+            </span>
+            Khám phá món ăn
+          </a>
+          <a class="dh-nav-link active" href="travel.html" aria-current="page">
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="10" r="3" />
+                <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+              </svg>
+            </span>
+            Khám phá du lịch
+          </a>
+        </nav>
 
   <!-- Main Content -->
   <main class="dh-main">
@@ -101,125 +123,283 @@
             ✈ Gợi ý du lịch theo tiêu chí
           </a>
         </div>
-        <div class="dh-card-body">
-          <!-- Thanh tìm kiếm nhanh & bộ lọc vùng miền -->
-          <div class="travel-catalog-toolbar mb-4">
-            <div class="row g-3 align-items-center">
-              <div class="col-12 col-md-5">
-                <div class="dh-field mb-0">
-                  <input
-                    id="travel-catalog-search"
-                    class="dh-input"
-                    type="search"
-                    placeholder="Tìm nhanh theo tên điểm đến hoặc tỉnh thành..."
-                    aria-label="Tìm kiếm điểm đến"
+      </aside>
+
+      <!-- Navbar chuẩn -->
+      <header class="dh-navbar">
+        <div class="dh-navbar-left">
+          <button
+            type="button"
+            class="dh-icon-button d-lg-none"
+            data-sidebar-toggle
+            aria-label="Mở menu"
+            aria-expanded="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <div class="dh-navbar-search">
+            <div class="dh-search-box">
+              <svg
+                class="dh-search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                class="dh-input"
+                type="search"
+                placeholder="Tìm kiếm nhanh điểm đến..."
+                aria-label="Tìm kiếm"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="dh-navbar-right">
+          <a
+            href="../demo-design-system.html"
+            class="dh-btn dh-btn-sm dh-btn-ghost d-none d-md-inline-flex"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Tổng quan
+          </a>
+          <span
+            class="dh-navbar-divider d-none d-md-inline-block"
+            aria-hidden="true"
+          ></span>
+          <a href="profile.html" class="dh-user-chip d-none" data-user-chip>
+            <span class="dh-avatar" data-user-avatar>DH</span>
+            <span class="dh-user-name">
+              <strong class="d-block" style="font-size: 13px" data-user-name
+                >Thành viên</strong
+              >
+              <small class="dh-muted" data-user-role>Thành viên</small>
+            </span>
+          </a>
+          <a
+            href="signup.html"
+            class="dh-btn dh-btn-sm dh-btn-primary"
+            data-login-btn
+            >Đăng nhập</a
+          >
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="dh-main">
+        <div class="dh-page">
+          <!-- Illustrated Travel Hero Banner -->
+          <section class="travel-hero" aria-label="Giới thiệu khám phá du lịch">
+            <div class="travel-hero-content">
+              <div class="travel-hero-copy">
+                <p class="dh-eyebrow travel-hero-eyebrow">
+                  <svg
+                    class="travel-hero-kicker-icon"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
                   >
-                </div>
+                    <polygon
+                      points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"
+                    />
+                    <line x1="8" y1="2" x2="8" y2="18" />
+                    <line x1="16" y1="6" x2="16" y2="22" />
+                  </svg>
+                  <span>Phân hệ P1 · WhereShouldITravel</span>
+                  <svg
+                    class="travel-hero-kicker-icon"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <polygon
+                      points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"
+                    />
+                  </svg>
+                </p>
+                <h1 class="dh-page-title travel-hero-title">
+                  Khám phá du lịch
+                  <span class="travel-hero-title-accent">(Travel)</span>
+                </h1>
+                <p class="dh-page-description travel-hero-desc">
+                  Tìm kiếm địa điểm du lịch theo vùng miền, chi phí tham khảo,
+                  thời lượng
+                  <svg
+                    class="travel-hero-inline-icon"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="6" width="20" height="12" rx="2" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+                  chuyến đi và trải nghiệm mong muốn.
+                  <svg
+                    class="travel-hero-inline-icon"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                    />
+                  </svg>
+                  <svg
+                    class="travel-hero-inline-icon"
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </p>
               </div>
-              <div class="col-12 col-md-4">
-                <div class="dh-chip-group mb-0" id="chip-catalog-regions">
-                  <button type="button" class="dh-chip active" data-region="all">Toàn quốc</button>
-                  <button type="button" class="dh-chip" data-region="Bắc">Miền Bắc</button>
-                  <button type="button" class="dh-chip" data-region="Trung">Miền Trung</button>
-                  <button type="button" class="dh-chip" data-region="Nam">Miền Nam</button>
-                  <button type="button" class="dh-chip" data-region="Tây Nguyên">Tây Nguyên</button>
-                  <button type="button" class="dh-chip" data-region="Tây Nam Bộ">Tây Nam Bộ</button>
-                </div>
+            </div>
+          </section>
+
+          <!-- Khu vực hiển thị kết quả Travel (Open Editorial Canvas) -->
+          <section
+            class="travel-results-section"
+            aria-labelledby="travel-results-title"
+          >
+            <div class="travel-results-bar">
+              <div>
+                <h2 id="travel-results-title" class="travel-results-heading">
+                  Điểm đến gợi ý cho bạn
+                </h2>
+                <p class="travel-results-count" id="travel-results-count">
+                  Hiển thị các địa điểm gợi ý
+                </p>
               </div>
-              <div class="col-12 col-md-3 text-md-end">
-                <select id="travel-catalog-sort" class="dh-select" aria-label="Sắp xếp điểm đến">
-                  <option value="default">Sắp xếp: Mặc định</option>
-                  <option value="cost-asc">Chi phí: Thấp đến cao</option>
-                  <option value="cost-desc">Chi phí: Cao đến thấp</option>
-                  <option value="rating-desc">Đánh giá cao nhất</option>
-                  <option value="duration-asc">Thời lượng: Ngắn nhất</option>
-                </select>
+              <div class="travel-sort-control">
+                <label
+                  for="travel-sort-select"
+                  class="travel-sort-label d-none d-sm-inline"
+                  >Sắp xếp</label
+                >
+                <div class="travel-select-wrap travel-sort-wrap">
+                  <select
+                    id="travel-sort-select"
+                    class="dh-select travel-sort-select"
+                    aria-label="Xếp hạng điểm đến"
+                  >
+                    <option value="wsm">★ Xếp hạng WSM (Mặc định)</option>
+                    <option value="cost-asc">💰 Chi phí: Thấp đến cao</option>
+                    <option value="cost-desc">💎 Chi phí: Cao đến thấp</option>
+                    <option value="rating-desc">⭐ Đánh giá cao nhất</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Loading state -->
-          <div id="travel-loading" class="dh-empty-state py-5" aria-live="polite" aria-busy="true">
-            <div class="spinner-border text-success mb-3" role="status" aria-hidden="true"></div>
-            <div class="dh-empty-title">Đang tải danh sách điểm đến du lịch...</div>
-            <p class="dh-empty-desc mb-4">Hệ thống đang đồng bộ dữ liệu điểm đến từ máy chủ DecisionHub.</p>
-          </div>
-
-          <!-- Empty state -->
-          <div id="travel-empty" class="dh-empty-state d-none" aria-live="polite">
-            <div class="dh-empty-icon" aria-hidden="true">🏖️</div>
-            <div class="dh-empty-title">Không tìm thấy điểm đến phù hợp</div>
-            <p class="dh-empty-desc">Không có điểm đến nào khớp với từ khóa hoặc vùng miền bạn đã chọn.</p>
-            <div class="d-flex flex-wrap justify-content-center gap-2">
-              <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" id="btn-travel-empty-reset">
-                ↻ Đặt lại bộ lọc
+            <!-- Empty state -->
+            <div id="travel-empty" class="dh-empty-state d-none">
+              <div class="dh-empty-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="26"
+                  height="26"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="10" r="3" />
+                  <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+                </svg>
+              </div>
+              <div class="dh-empty-title">Không tìm thấy địa điểm phù hợp</div>
+              <p class="dh-empty-desc">
+                Không có điểm đến nào khớp với ngân sách, thời lượng hoặc sở
+                thích bạn đã chọn. Hãy thử nới rộng điều kiện tìm kiếm.
+              </p>
+              <button
+                type="button"
+                class="dh-btn dh-btn-sm dh-btn-outline"
+                id="btn-travel-empty-reset"
+              >
+                Đặt lại bộ lọc
               </button>
               <a href="travel-results.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">
                 ✈ Tìm điểm đến theo tiêu chí
               </a>
             </div>
-          </div>
 
-          <!-- Error state -->
-          <div id="travel-error" class="dh-empty-state d-none" role="alert">
-            <div class="dh-empty-icon" aria-hidden="true">⚠️</div>
-            <div class="dh-empty-title">Không thể tải danh sách điểm đến</div>
-            <p class="dh-empty-desc" id="travel-error-message">Đã xảy ra lỗi khi kết nối với máy chủ. Vui lòng thử lại.</p>
-            <button type="button" class="dh-btn dh-btn-primary dh-btn-sm" id="btn-travel-retry">↻ Thử lại</button>
-          </div>
-
-          <!-- Grid danh sách điểm đến -->
-          <div id="travel-catalog-grid" class="row g-4 d-none"></div>
+            <!-- Grid kết quả địa điểm -->
+            <div id="travel-results-grid" class="row g-4"></div>
+          </section>
         </div>
-      </section>
-
-      <!-- Modal xem chi tiết điểm đến du lịch -->
-      <div id="detail_travel" class="travel-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-        <article class="travel-detail-modal card border-0">
-          <div class="travel-modal-image-wrapper">
-            <img src="../assets/images/travel/halong.jpg" alt="Chi tiết điểm đến" id="detailTravelImage" class="travel-modal-img">
-            <div class="image-gradient-overlay"></div>
-            <span class="category-badge" id="detailTravelRegion">Miền Bắc</span>
-            <button type="button" class="detail-close-btn" id="btnCloseTravelDetail" aria-label="Đóng chi tiết">✕</button>
-          </div>
-          <div class="card-body p-4 d-flex flex-column justify-content-between">
-            <div>
-              <div class="d-flex align-items-center justify-content-between mb-2" style="font-size:0.85rem;">
-                <span class="fw-bold text-success" id="detailTravelPrice">0 ₫</span>
-                <span class="text-secondary fw-medium" id="detailTravelDuration">⏱️ 0 giờ</span>
-              </div>
-              <h3 class="travel-title fw-bold mb-1" id="detailTravelTitle">Tên điểm đến</h3>
-              <div class="travel-location mb-3 text-muted" style="font-size:13px;">
-                <span>📍</span> <span id="detailTravelLocation">Tỉnh thành</span> · <span id="detailTravelActivity" class="badge bg-light text-dark border">Loại hình</span>
-              </div>
-              <p class="travel-desc text-muted mb-3" id="detailTravelDesc" style="font-size:13px;line-height:1.6;"></p>
-              <div>
-                <h4 class="text-uppercase fw-bold text-secondary mb-2" style="font-size:0.75rem;letter-spacing:0.05em;" id="detailHighlightsTitle">
-                  Trải nghiệm & Hoạt động nổi bật
-                </h4>
-                <div class="d-flex flex-wrap gap-1" id="detailHighlightsList"></div>
-              </div>
-            </div>
-            <div class="pt-3 mt-3 border-top d-flex align-items-center justify-content-between">
-              <div class="d-flex align-items-center gap-1" style="font-size:14px;font-weight:600;">
-                <span style="color:var(--dh-warning);">⭐</span> <span id="detailTravelRating">4.5</span> / 5.0
-              </div>
-              <a href="travel-results.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">
-                ✈ Đề xuất điểm đến theo tiêu chí
-              </a>
-            </div>
-          </div>
-        </article>
-      </div>
+      </main>
     </div>
-  </main>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
-<script src="../js/config.js"></script>
-<script src="../js/api.js"></script>
-<script src="../js/utils.js"></script>
-<script src="../js/navbar-auth.js"></script>
-<script src="../js/pages/travel.js"></script>
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/navbar-auth.js"></script>
+    <script src="../js/pages/travel.js"></script>
+  </body>
 </html>
