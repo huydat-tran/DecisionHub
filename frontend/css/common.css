@@ -11,12 +11,6 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--background);
-  background-image: radial-gradient(
-    ellipse 85% 380px at 58% -120px,
-    rgba(52, 211, 153, 0.14),
-    transparent 70%
-  );
-  background-repeat: no-repeat;
   color: var(--text-primary);
   font-family: var(--dh-font);
   font-size: var(--dh-font-size-base);
@@ -35,7 +29,7 @@ a:hover { color: var(--primary-dark); }
 button, input, select, textarea { font: inherit; }
 
 :focus-visible {
-  outline: 3px solid rgba(16, 185, 129, 0.28);
+  outline: 3px solid rgba(5, 150, 105, 0.24);
   outline-offset: 2px;
 }
 
@@ -49,7 +43,7 @@ button, input, select, textarea { font: inherit; }
 
 .dh-page {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: var(--dh-page-padding);
 }
@@ -58,30 +52,27 @@ button, input, select, textarea { font: inherit; }
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 28px;
+  gap: 24px;
+  margin-bottom: 32px;
 }
 
 .dh-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 10px;
-  padding: 5px 12px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--primary-dark);
-  background: var(--primary-soft);
-  border: 1px solid rgba(16, 185, 129, 0.24);
-  border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .dh-eyebrow::before {
   content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
   background: var(--gradient-primary);
   flex-shrink: 0;
 }
@@ -89,18 +80,18 @@ button, input, select, textarea { font: inherit; }
 .dh-page-title {
   margin: 0;
   color: var(--text-primary);
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .dh-page-description {
-  margin: 10px 0 0;
-  max-width: 62ch;
+  margin: 12px 0 0;
+  max-width: 58ch;
   color: var(--text-secondary);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .dh-section-title {
@@ -118,7 +109,7 @@ button, input, select, textarea { font: inherit; }
   height: 1px;
   border: 0;
   background: var(--border);
-  margin: 22px 0;
+  margin: 24px 0;
 }
 
 .dh-status {
@@ -131,25 +122,25 @@ button, input, select, textarea { font: inherit; }
   font-weight: 600;
   letter-spacing: 0.01em;
 }
-.dh-status-success { color: var(--primary-dark); background: var(--dh-success-soft); border: 1px solid rgba(16, 185, 129, 0.22); }
-.dh-status-warning { color: #b45309; background: var(--dh-warning-soft); border: 1px solid rgba(245, 158, 11, 0.24); }
-.dh-status-danger { color: #b91c1c; background: var(--dh-danger-soft); border: 1px solid rgba(239, 68, 68, 0.24); }
-.dh-status-info { color: var(--dh-info); background: var(--dh-info-soft); border: 1px solid rgba(2, 132, 199, 0.2); }
+.dh-status-success { color: var(--primary-dark); background: var(--dh-success-soft); border: 1px solid rgba(5, 150, 105, 0.18); }
+.dh-status-warning { color: #b45309; background: var(--dh-warning-soft); border: 1px solid rgba(245, 158, 11, 0.22); }
+.dh-status-danger { color: #b91c1c; background: var(--dh-danger-soft); border: 1px solid rgba(239, 68, 68, 0.22); }
+.dh-status-info { color: var(--dh-info); background: var(--dh-info-soft); border: 1px solid rgba(2, 132, 199, 0.18); }
 
 @media (max-width: 991.98px) {
   .dh-main { margin-left: 0; }
-  .dh-page { padding: 24px 20px; }
+  .dh-page { padding: 26px 22px; }
 }
 
 @media (max-width: 767.98px) {
-  :root { --dh-navbar-height: 64px; }
-  .dh-page { padding: 20px 16px; }
+  :root { --dh-navbar-height: 62px; }
+  .dh-page { padding: 22px 16px; }
   .dh-page-heading {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
-    margin-bottom: 22px;
+    gap: 16px;
+    margin-bottom: 24px;
   }
-  .dh-page-title { font-size: 24px; }
+  .dh-page-title { font-size: 26px; }
   .dh-page-description { font-size: 14px; }
 }

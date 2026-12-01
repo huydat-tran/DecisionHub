@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.modules.admin.schemas_food import (
+from app.modules.admin.food.schemas_food import (
     FoodCreate,
     FoodDeletedData,
     FoodDeleteResponse,
@@ -12,7 +12,7 @@ from app.modules.admin.schemas_food import (
     FoodListResponse,
     FoodUpdate,
 )
-from app.modules.admin.services_food import (
+from app.modules.admin.food.services_food import (
     create_food,
     delete_food,
     get_admin_food_detail,

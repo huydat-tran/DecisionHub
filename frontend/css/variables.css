@@ -1,5 +1,5 @@
 :root {
-  /* Premium Green SaaS Design Tokens */
+  /* Premium Editorial Food Discovery – Emerald Identity */
   --primary: #059669;
   --primary-dark: #047857;
   --primary-hover: #065f46;
@@ -7,13 +7,14 @@
   --secondary: #10b981;
   --accent: #34d399;
 
-  --background: #f0fdf7;
+  --background: #fafcfa;
   --surface: #ffffff;
+  --surface-subtle: #f6faf7;
 
-  --text-primary: #102a22;
+  --text-primary: #172b24;
   --text-secondary: #64748b;
 
-  --border: #e2efe8;
+  --border: #e7eee9;
 
   --success: #10b981;
   --warning: #f59e0b;
@@ -28,20 +29,19 @@
 
   --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.04);
   --shadow-md: 0 8px 24px rgba(6, 78, 59, 0.07);
-  --shadow-lg: 0 18px 40px rgba(6, 78, 59, 0.11);
-  --shadow-primary: 0 8px 20px rgba(5, 150, 105, 0.24);
+  --shadow-lg: 0 16px 38px rgba(6, 78, 59, 0.1);
+  --shadow-primary: 0 8px 20px rgba(5, 150, 105, 0.22);
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
 
-  /* Derived Soft Surfaces & Semantic Tokens */
-  --primary-soft: #ecfdf5;
-  --primary-soft-hover: #d1fae5;
-  --surface-subtle: #f7fcf9;
-  --border-strong: #cde2d6;
-  --text-subtle: #8ca098;
+  /* Derived Soft Surfaces & Neutral Borders */
+  --primary-soft: #eef9f3;
+  --primary-soft-hover: #dff4e9;
+  --border-strong: #d5e2da;
+  --text-subtle: #8b9e96;
 
   /* Compatibility Aliases (--dh-*) for existing User Frontend pages */
   --dh-primary: var(--primary);
@@ -64,7 +64,7 @@
   --dh-border: var(--border);
   --dh-border-strong: var(--border-strong);
   --dh-success: var(--success);
-  --dh-success-soft: #ecfdf5;
+  --dh-success-soft: #eef9f3;
   --dh-warning: var(--warning);
   --dh-warning-soft: #fffbeb;
   --dh-danger: var(--danger);
@@ -88,9 +88,9 @@
   --dh-shadow-md: var(--shadow-md);
 
   /* Layout */
-  --dh-navbar-height: 72px;
-  --dh-sidebar-width: 260px;
-  --dh-page-padding: 32px;
+  --dh-navbar-height: 68px;
+  --dh-sidebar-width: 256px;
+  --dh-page-padding: 36px;
 
   /* Motion */
   --dh-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);

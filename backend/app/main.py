@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.common.exceptions import register_exception_handlers
 from app.common.responses import success_response
 from app.core.config import settings
-from app.modules.admin.router_food import router as admin_food_router
+from app.modules.admin.food.router_food import router as admin_food_router
 from app.modules.auth.router import router as auth_router
 from app.modules.decision.router import router as decision_router
 from app.modules.food.router_food import router as food_router

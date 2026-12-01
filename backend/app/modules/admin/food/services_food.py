@@ -3,14 +3,14 @@
 from sqlalchemy.orm import Session
 
 from app.common.exceptions import BadRequestException, ResourceNotFoundException
-from app.modules.admin.repository_food import (
+from app.modules.admin.food.repository_food import (
     create_food_record,
     delete_food_record,
     get_admin_food_by_id,
     get_admin_foods,
     update_food_record,
 )
-from app.modules.admin.schemas_food import FoodCreate, FoodOut, FoodUpdate
+from app.modules.admin.food.schemas_food import FoodCreate, FoodOut, FoodUpdate
 
 
 def get_all_admin_foods(db: Session, *, include_inactive: bool = True) -> list[FoodOut]:
