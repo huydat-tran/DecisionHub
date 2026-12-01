@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Đề xuất món ăn (Food) – DecisionHub</title>
+    <title>Khám phá món ăn (Food) – DecisionHub</title>
     <link rel="icon" href="../assets/images/logo.svg" />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
@@ -19,43 +19,98 @@
       <!-- Sidebar điều hướng chuẩn -->
       <aside class="dh-sidebar">
         <a class="dh-brand" href="../demo-design-system.html">
-          <span class="dh-brand-mark">D</span>
-          <span class="dh-brand-name">DecisionHub</span>
+          <span class="dh-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </span>
+          <span class="dh-brand-text">
+            <span class="dh-brand-name">DecisionHub</span>
+            <span class="dh-brand-tagline">Smart Decision Suite</span>
+          </span>
         </a>
+
         <div class="dh-nav-label">Workspace</div>
         <nav class="dh-nav" aria-label="Điều hướng chính">
           <a class="dh-nav-link" href="../demo-design-system.html">
-            <span class="dh-nav-icon">⌂</span> Tổng quan
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+              </svg>
+            </span>
+            Tổng quan
           </a>
-          <a class="dh-nav-link active" href="food.html">
-            <span class="dh-nav-icon">✦</span> Khám phá món ăn
+          <a class="dh-nav-link active" href="food.html" aria-current="page">
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 11h16" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M8 18h8" />
+                <path d="M12 4v3M8.5 5.5l1 2M15.5 5.5l-1 2" />
+              </svg>
+            </span>
+            Khám phá món ăn
           </a>
           <a class="dh-nav-link" href="travel.html">
-            <span class="dh-nav-icon">⌖</span> Khám phá du lịch
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="10" r="3" />
+                <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+              </svg>
+            </span>
+            Khám phá du lịch
           </a>
           <a class="dh-nav-link" href="food-results.html">
-            <span class="dh-nav-icon">☰</span> Đề xuất món ăn
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l2.1 5.3L19.5 10l-5.4 1.7L12 17l-2.1-5.3L4.5 10l5.4-1.7L12 3z" />
+                <path d="M18.5 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+              </svg>
+            </span>
+            Đề xuất món ăn
           </a>
           <a class="dh-nav-link" href="travel-results.html">
-            <span class="dh-nav-icon">✈</span> Đề xuất du lịch
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+              </svg>
+            </span>
+            Đề xuất du lịch
           </a>
           <a class="dh-nav-link" href="history.html">
-            <span class="dh-nav-icon">◷</span> Lịch sử
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3.5 2" />
+              </svg>
+            </span>
+            Lịch sử
           </a>
         </nav>
+
         <div class="dh-nav-label">Tài liệu</div>
-        <nav class="dh-nav">
+        <nav class="dh-nav" aria-label="Tài liệu tham khảo">
           <a
             class="dh-nav-link"
             href="../docs/UI-GUIDELINES.md"
             target="_blank"
           >
-            <span class="dh-nav-icon">📘</span> UI Guidelines
+            <span class="dh-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13z" />
+                <path d="M8 7h8M8 11h6" />
+              </svg>
+            </span>
+            UI Guidelines
           </a>
         </nav>
+
         <div class="dh-sidebar-bottom">
-          <div class="px-2 text-muted" style="font-size: 12px">
-            DecisionHub v1.1 · Food Module
+          <div class="dh-sidebar-version">
+            <span class="dh-sidebar-version-dot" aria-hidden="true"></span>
+            <span>DecisionHub v1.1 · Food</span>
           </div>
         </div>
       </aside>
@@ -64,29 +119,43 @@
       <header class="dh-navbar">
         <div class="dh-navbar-left">
           <button
+            type="button"
             class="dh-icon-button d-lg-none"
             data-sidebar-toggle
             aria-label="Mở menu"
             aria-expanded="false"
           >
-            ☰
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
           </button>
           <div class="dh-navbar-search">
-            <input
-              class="dh-input"
-              type="search"
-              placeholder="Tìm kiếm nhanh..."
-              aria-label="Tìm kiếm"
-            />
+            <div class="dh-search-box">
+              <svg class="dh-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                id="food-topbar-search"
+                class="dh-input"
+                type="search"
+                placeholder="Tìm nhanh món ăn, nhãn..."
+                aria-label="Tìm kiếm nhanh món ăn"
+              />
+            </div>
           </div>
         </div>
+
         <div class="dh-navbar-right">
           <a
             href="../demo-design-system.html"
-            class="dh-btn dh-btn-sm dh-btn-outline"
-            style="text-decoration: none"
-            >⬅ Về Tổng quan</a
+            class="dh-btn dh-btn-sm dh-btn-secondary d-none d-md-inline-flex"
           >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Tổng quan
+          </a>
           <a href="profile.html" class="dh-user-chip d-none" data-user-chip>
             <span class="dh-avatar" data-user-avatar>DH</span>
             <span class="dh-user-name">
@@ -98,8 +167,7 @@
           </a>
           <a
             href="signup.html"
-            class="dh-btn dh-btn-sm dh-btn-primary"
-            style="text-decoration: none"
+            class="dh-btn dh-btn-sm dh-btn-gradient"
             data-login-btn
             >Đăng nhập</a
           >
@@ -109,117 +177,243 @@
       <!-- Main Content -->
       <main class="dh-main">
         <div class="dh-page main-page">
-          <div class="dh-page-heading">
-            <div>
-              <p class="dh-eyebrow">Phân hệ P0 · WhatShouldIEat</p>
-              <h1 class="dh-page-title">Khám Phá món ăn (Food)</h1>
+          <!-- Page Heading + Recommendation CTA -->
+          <section class="dh-page-heading food-hero">
+            <div class="food-hero-copy">
+              <p class="dh-eyebrow">WhatShouldIEat · Food Discovery</p>
+              <h1 class="dh-page-title">Khám phá món ăn hôm nay</h1>
               <p class="dh-page-description">
-                Tìm kiếm món ăn nhanh và gợi ý tối ưu theo tiêu chí ngân sách,
-                bữa ăn và thời gian chuẩn bị theo DecisionHub.md.
+                Duyệt nhanh thực đơn món ăn tuyển chọn theo loại bữa, ngân sách
+                tham khảo và thời gian chuẩn bị, hoặc để Decision Engine gợi ý
+                phương án tối ưu nhất cho bạn.
               </p>
             </div>
-          </div>
-
-          <!-- Khu vực hiển thị kết quả Food -->
-          <section class="dh-card">
-            <div class="dh-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <div>
-                <h2 class="dh-section-title mb-0" style="font-size: 16px">
-                  Khám Phá Món Ăn
-                </h2>
-                <small class="dh-muted" id="food-results-count"
-                  >Đang tải danh sách món ăn...</small
-                >
-              </div>
+            <div class="food-hero-actions">
               <a
                 href="food-results.html"
-                class="dh-btn dh-btn-sm dh-btn-primary"
-                style="text-decoration: none"
+                class="dh-btn dh-btn-gradient food-recommend-cta"
               >
-                🍲 Gợi ý món ăn theo tiêu chí
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l2.1 5.3L19.5 10l-5.4 1.7L12 17l-2.1-5.3L4.5 10l5.4-1.7L12 3z" />
+                  <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+                </svg>
+                <span>Gợi ý món ăn theo tiêu chí</span>
               </a>
-            </div>
-            <div class="dh-card-body">
-              <!-- Loading state -->
-              <div
-                id="food-loading"
-                class="dh-empty-state py-5"
-                aria-live="polite"
-                aria-busy="true"
-              >
-                <div
-                  class="spinner-border text-success mb-3"
-                  role="status"
-                  aria-hidden="true"
-                ></div>
-                <div class="dh-empty-title">Đang tải danh sách món ăn...</div>
-                <p class="dh-empty-desc mb-4">
-                  Hệ thống đang đồng bộ thực đơn món ăn từ máy chủ DecisionHub.
-                </p>
-                <div class="food-skeleton-grid" aria-hidden="true">
-                  <div class="dh-skeleton food-skeleton-card"></div>
-                  <div class="dh-skeleton food-skeleton-card"></div>
-                  <div class="dh-skeleton food-skeleton-card"></div>
-                  <div class="dh-skeleton food-skeleton-card"></div>
-                </div>
-              </div>
-
-              <!-- Empty state -->
-              <div id="food-empty" class="dh-empty-state d-none" aria-live="polite">
-                <div class="dh-empty-icon" aria-hidden="true">🍽️</div>
-                <div class="dh-empty-title">Chưa có món ăn nào trong danh mục</div>
-                <p class="dh-empty-desc">
-                  Hiện chưa có dữ liệu món ăn khả dụng. Bạn có thể tải lại danh sách hoặc chuyển sang trang gợi ý theo tiêu chí.
-                </p>
-                <div class="d-flex flex-wrap justify-content-center gap-2">
-                  <button
-                    type="button"
-                    class="dh-btn dh-btn-sm dh-btn-outline"
-                    id="btn-food-empty-reset"
-                  >
-                    ↻ Tải lại danh sách
-                  </button>
-                  <a
-                    href="food-results.html"
-                    class="dh-btn dh-btn-sm dh-btn-primary"
-                    style="text-decoration: none"
-                  >
-                    🍲 Tìm món ăn theo tiêu chí
-                  </a>
-                </div>
-              </div>
-
-              <!-- Error state -->
-              <div id="food-error" class="dh-empty-state d-none" role="alert">
-                <div class="dh-empty-icon" aria-hidden="true">⚠️</div>
-                <div class="dh-empty-title">Không thể tải danh sách món ăn</div>
-                <p class="dh-empty-desc" id="food-error-message">
-                  Đã xảy ra lỗi khi kết nối với máy chủ. Vui lòng kiểm tra kết nối và thử lại.
-                </p>
-                <button
-                  type="button"
-                  class="dh-btn dh-btn-primary dh-btn-sm"
-                  id="btn-food-retry"
-                >
-                  ↻ Thử lại
-                </button>
-              </div>
-
-              <!-- Grid kết quả món ăn -->
-              <div id="food-results-grid" class="row g-4 d-none"></div>
-
-              <!-- Phân trang món ăn -->
-              <nav
-                id="food-pagination"
-                class="food-pagination d-none"
-                aria-label="Phân trang món ăn"
-              ></nav>
             </div>
           </section>
 
-          <!-- thẻ xem chi tiết món ăn -->
-          <div id="detall_food">
-            <article class="food-card card border-0">
+          <!-- Khu vực tìm kiếm, lọc và danh sách món ăn -->
+          <section class="food-catalog-section" aria-label="Danh mục món ăn">
+            <!-- Thanh tìm kiếm & bộ lọc -->
+            <div class="food-toolbar">
+              <div class="food-toolbar-top">
+                <div class="dh-search-box food-search-wrap">
+                  <svg class="dh-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
+                  <input
+                    id="food-search-input"
+                    class="dh-input"
+                    type="search"
+                    placeholder="Tìm theo tên món, mô tả hoặc nhãn (VD: phở, cay, nhanh)..."
+                    aria-label="Tìm kiếm món ăn theo từ khóa"
+                  />
+                </div>
+
+                <div class="food-toolbar-controls">
+                  <label class="visually-hidden" for="food-sort-select"
+                    >Sắp xếp món ăn</label
+                  >
+                  <select id="food-sort-select" class="dh-select food-sort-select">
+                    <option value="default">Sắp xếp: Mặc định</option>
+                    <option value="price-asc">Giá: Thấp đến cao</option>
+                    <option value="price-desc">Giá: Cao đến thấp</option>
+                    <option value="prep-asc">Chuẩn bị nhanh nhất</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="food-toolbar-bottom">
+                <div
+                  class="dh-chip-group food-meal-chips"
+                  id="food-meal-filters"
+                  role="group"
+                  aria-label="Lọc theo loại bữa ăn"
+                >
+                  <button
+                    type="button"
+                    class="dh-chip active"
+                    data-meal="all"
+                    aria-pressed="true"
+                  >
+                    Tất cả
+                  </button>
+                  <button
+                    type="button"
+                    class="dh-chip"
+                    data-meal="breakfast"
+                    aria-pressed="false"
+                  >
+                    Bữa sáng
+                  </button>
+                  <button
+                    type="button"
+                    class="dh-chip"
+                    data-meal="lunch"
+                    aria-pressed="false"
+                  >
+                    Bữa trưa
+                  </button>
+                  <button
+                    type="button"
+                    class="dh-chip"
+                    data-meal="dinner"
+                    aria-pressed="false"
+                  >
+                    Bữa tối
+                  </button>
+                  <button
+                    type="button"
+                    class="dh-chip"
+                    data-meal="snack"
+                    aria-pressed="false"
+                  >
+                    Bữa nhẹ
+                  </button>
+                </div>
+
+                <div class="food-results-meta">
+                  <span class="food-results-count" id="food-results-count"
+                    >Đang tải danh sách món ăn...</span
+                  >
+                  <button
+                    type="button"
+                    id="btn-food-clear-filters"
+                    class="food-clear-link d-none"
+                  >
+                    Xoá bộ lọc
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading state -->
+            <div
+              id="food-loading"
+              class="food-loading-state"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <div class="food-skeleton-grid" aria-hidden="true">
+                <div class="food-skeleton-card">
+                  <div class="dh-skeleton food-skeleton-media"></div>
+                  <div class="food-skeleton-body">
+                    <div class="dh-skeleton food-skeleton-line w-75"></div>
+                    <div class="dh-skeleton food-skeleton-line w-100"></div>
+                    <div class="dh-skeleton food-skeleton-line w-50"></div>
+                    <div class="dh-skeleton food-skeleton-btn"></div>
+                  </div>
+                </div>
+                <div class="food-skeleton-card">
+                  <div class="dh-skeleton food-skeleton-media"></div>
+                  <div class="food-skeleton-body">
+                    <div class="dh-skeleton food-skeleton-line w-75"></div>
+                    <div class="dh-skeleton food-skeleton-line w-100"></div>
+                    <div class="dh-skeleton food-skeleton-line w-50"></div>
+                    <div class="dh-skeleton food-skeleton-btn"></div>
+                  </div>
+                </div>
+                <div class="food-skeleton-card">
+                  <div class="dh-skeleton food-skeleton-media"></div>
+                  <div class="food-skeleton-body">
+                    <div class="dh-skeleton food-skeleton-line w-75"></div>
+                    <div class="dh-skeleton food-skeleton-line w-100"></div>
+                    <div class="dh-skeleton food-skeleton-line w-50"></div>
+                    <div class="dh-skeleton food-skeleton-btn"></div>
+                  </div>
+                </div>
+                <div class="food-skeleton-card">
+                  <div class="dh-skeleton food-skeleton-media"></div>
+                  <div class="food-skeleton-body">
+                    <div class="dh-skeleton food-skeleton-line w-75"></div>
+                    <div class="dh-skeleton food-skeleton-line w-100"></div>
+                    <div class="dh-skeleton food-skeleton-line w-50"></div>
+                    <div class="dh-skeleton food-skeleton-btn"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty state -->
+            <div id="food-empty" class="dh-empty-state d-none" aria-live="polite">
+              <div class="dh-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 11h16" />
+                  <path d="M5 11a7 7 0 0 0 14 0" />
+                  <path d="M8 18h8" />
+                </svg>
+              </div>
+              <div class="dh-empty-title" id="food-empty-title">
+                Chưa có món ăn nào trong danh mục
+              </div>
+              <p class="dh-empty-desc" id="food-empty-desc">
+                Hiện chưa có dữ liệu món ăn khả dụng. Bạn có thể tải lại danh
+                sách hoặc chuyển sang trang gợi ý theo tiêu chí.
+              </p>
+              <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button
+                  type="button"
+                  class="dh-btn dh-btn-sm dh-btn-outline"
+                  id="btn-food-empty-reset"
+                >
+                  Tải lại danh sách
+                </button>
+                <a
+                  href="food-results.html"
+                  class="dh-btn dh-btn-sm dh-btn-gradient"
+                >
+                  Gợi ý theo tiêu chí
+                </a>
+              </div>
+            </div>
+
+            <!-- Error state -->
+            <div id="food-error" class="dh-empty-state d-none" role="alert">
+              <div class="dh-empty-icon food-error-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v5M12 16h.01" />
+                </svg>
+              </div>
+              <div class="dh-empty-title">Không thể tải danh sách món ăn</div>
+              <p class="dh-empty-desc" id="food-error-message">
+                Đã xảy ra lỗi khi kết nối với máy chủ. Vui lòng kiểm tra kết nối
+                và thử lại.
+              </p>
+              <button
+                type="button"
+                class="dh-btn dh-btn-gradient dh-btn-sm"
+                id="btn-food-retry"
+              >
+                Thử lại
+              </button>
+            </div>
+
+            <!-- Grid kết quả món ăn -->
+            <div id="food-results-grid" class="d-none"></div>
+
+            <!-- Phân trang món ăn -->
+            <nav
+              id="food-pagination"
+              class="food-pagination d-none"
+              aria-label="Phân trang món ăn"
+            ></nav>
+          </section>
+
+          <!-- Modal xem chi tiết món ăn -->
+          <div id="detall_food" role="dialog" aria-modal="true" aria-labelledby="detailFoodTitle">
+            <article class="food-card">
               <div class="food-card-image-wrapper">
                 <img
                   src="../assets/images/foods/hihi.png"
@@ -235,67 +429,39 @@
                   id="btnCloseDetail"
                   aria-label="Đóng chi tiết món ăn"
                 >
-                  ✕
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
                 </button>
               </div>
 
-              <div
-                class="card-body p-4 d-flex flex-column justify-content-between"
-              >
-                <div>
-                  <div
-                    class="d-flex align-items-center justify-content-between mb-2"
-                    style="font-size: 0.85rem"
-                  >
-                    <span class="fw-bold text-success" id="detailFoodPrice"
-                      >0 ₫</span
-                    >
-                    <span
-                      class="text-secondary fw-medium"
-                      id="detailFoodPrepTime"
-                    ></span>
-                  </div>
+              <div class="food-detail-body">
+                <div class="food-detail-meta">
+                  <span class="food-detail-price" id="detailFoodPrice">0 ₫</span>
+                  <span class="food-detail-prep" id="detailFoodPrepTime"></span>
+                </div>
 
-                  <h3 class="food-title" id="detailFoodTitle">Tên món ăn</h3>
-                  <p class="food-desc" id="detailFoodDesc"></p>
+                <h3 class="food-title" id="detailFoodTitle">Tên món ăn</h3>
+                <p class="food-desc" id="detailFoodDesc"></p>
 
-                  <div>
-                    <div
-                      class="d-flex align-items-center justify-content-between mb-2"
-                    >
-                      <h4
-                        class="text-uppercase fw-bold text-secondary mb-0"
-                        style="font-size: 0.75rem; letter-spacing: 0.05em"
-                        id="detailIngredientTitle"
-                      >
-                        Nguyên liệu chính (0)
-                      </h4>
-                    </div>
+                <div class="food-detail-section">
+                  <h4 class="food-detail-label" id="detailIngredientTitle">
+                    Nguyên liệu chính (0)
+                  </h4>
+                  <ul
+                    class="list-unstyled ingredients-list"
+                    id="ingredientList"
+                  ></ul>
+                </div>
 
-                    <ul
-                      class="list-unstyled ingredients-list"
-                      id="ingredientList"
-                    ></ul>
-                  </div>
-
-                  <div class="mt-3">
-                    <div
-                      class="d-flex align-items-center justify-content-between mb-2"
-                    >
-                      <h4
-                        class="text-uppercase fw-bold text-secondary mb-0"
-                        style="font-size: 0.75rem; letter-spacing: 0.05em"
-                        id="detailTagTitle"
-                      >
-                        Nhãn món ăn (0)
-                      </h4>
-                    </div>
-
-                    <ul
-                      class="list-unstyled detail-tags-list"
-                      id="detailTagList"
-                    ></ul>
-                  </div>
+                <div class="food-detail-section">
+                  <h4 class="food-detail-label" id="detailTagTitle">
+                    Nhãn món ăn (0)
+                  </h4>
+                  <ul
+                    class="list-unstyled detail-tags-list"
+                    id="detailTagList"
+                  ></ul>
                 </div>
               </div>
             </article>
