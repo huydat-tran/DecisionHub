@@ -129,6 +129,7 @@
     const isEmpty = mode === "empty";
     const isError = mode === "error";
     const isSuccess = mode === "success";
+    const showExcluded = Boolean(opts.showExcluded);
 
     if (initialStateEl) initialStateEl.classList.toggle("d-none", !isInit);
     if (loadingStateEl) {
@@ -140,13 +141,21 @@
     if (successContentEl) successContentEl.classList.toggle("d-none", !isSuccess);
 
     if (excludedSectionEl) {
-      if (isSuccess && opts.hasExcluded) {
-        excludedSectionEl.classList.remove("d-none");
-      } else if (isEmpty && opts.showExcluded) {
-        excludedSectionEl.classList.remove("d-none");
-      } else if (!isSuccess && !isEmpty) {
-        excludedSectionEl.classList.add("d-none");
-      }
+      excludedSectionEl.classList.toggle(
+        "d-none",
+        !(isSuccess || (isEmpty && showExcluded)),
+      );
+    }
+
+    if (isLoading) {
+      const rankingListEl = document.getElementById("results-ranking-list");
+      const explanationBodyEl = document.getElementById("results-explanation-body");
+      if (rankingListEl) rankingListEl.innerHTML = "";
+      if (explanationBodyEl) explanationBodyEl.innerHTML = "";
+      if (resultsTotalEl) resultsTotalEl.textContent = "–";
+      if (resultsTopNameEl) resultsTopNameEl.textContent = "–";
+      if (resultsTopScoreEl) resultsTopScoreEl.textContent = "";
+      if (resultsExcludedCountEl) resultsExcludedCountEl.textContent = "0";
     }
   }
 
@@ -246,6 +255,43 @@
         };
       });
 
+      const isTop = rank === 1;
+      const costScore = details.estimated_cost ? details.estimated_cost.normalized_score : null;
+      const durScore = details.estimated_duration ? details.estimated_duration.normalized_score : null;
+      const actScore = details.activities ? details.activities.normalized_score : null;
+
+      const cons = [];
+      if (costScore !== null && costScore < 60 && item.estimated_cost > 0) {
+        cons.push(
+          state.budgetMax !== null && state.budgetMax > 0
+            ? `Chi phí ${fmtMoney(item.estimated_cost)} tiệm cận ngân sách tối đa (${fmtMoney(state.budgetMax)})`
+            : `Chi phí tham khảo (${fmtMoney(item.estimated_cost)}) cao hơn mặt bằng các lựa chọn khác`,
+        );
+      }
+      if (durScore !== null && durScore < 60 && item.estimated_duration > 0) {
+        cons.push(
+          `Thời lượng trải nghiệm (${item.estimated_duration} giờ) dài hơn các điểm đến ngắn ngày`,
+        );
+      } else if (item.estimated_duration && item.estimated_duration >= 24) {
+        cons.push(
+          `Cần sắp xếp quỹ thời gian từ ${item.estimated_duration} giờ trở lên cho chuyến đi`,
+        );
+      }
+      if (actScore !== null && actScore < 60) {
+        cons.push(
+          state.preference && state.preference !== "all"
+            ? "Mức độ khớp với sở thích đã chọn ở mức trung bình"
+            : "Số lượng hoạt động nổi bật ít hơn một số điểm đến khác",
+        );
+      }
+      if (cons.length === 0) {
+        cons.push(
+          isTop
+            ? "Là lựa chọn cân bằng nhất giữa chi phí, thời lượng và trải nghiệm"
+            : "Điểm tổng hợp WSM thấp hơn điểm đến đứng đầu",
+        );
+      }
+
       return {
         id: destId,
         destination_id: destId,
@@ -270,7 +316,7 @@
             ? reasons.join(". ")
             : `Điểm đến xếp thứ ${rank} với tổng điểm WSM là ${scoreVal.toFixed(1)}/100.`),
         advantages: highlights.length ? highlights : reasons,
-        disadvantages: [],
+        disadvantages: cons.slice(0, 2),
       };
     });
 
@@ -312,8 +358,8 @@
             : "Hãy thử tăng ngân sách tối đa hoặc nới thời lượng chuyến đi.";
         }
 
-        if (hasExcluded && typeof DHResults !== "undefined" && typeof DHResults.renderExcludedCandidates === "function") {
-          DHResults.renderExcludedCandidates(excludedItems);
+        if (typeof DHResults !== "undefined" && typeof DHResults.renderExcludedCandidates === "function") {
+          DHResults.renderExcludedCandidates(hasExcluded ? excludedItems : []);
         }
 
         switchResultsView("empty", { showExcluded: hasExcluded });
@@ -325,7 +371,7 @@
       }
 
       // Trường hợp thành công và có kết quả (Success State)
-      switchResultsView("success", { hasExcluded: excludedItems.length > 0 });
+      switchResultsView("success");
 
       if (typeof DHResults !== "undefined" && typeof DHResults.initResultsPage === "function") {
         DHResults.initResultsPage({
@@ -346,8 +392,13 @@
         resultsExcludedCountEl.textContent = String(excludedItems.length);
       }
 
+      const excludedNotice =
+        excludedItems.length > 0
+          ? ` (đã loại <strong>${excludedItems.length}</strong> điểm đến không đạt điều kiện bắt buộc)`
+          : "";
+
       showStatus(
-        `✓ Đã tìm thấy <strong>${results.length}</strong> điểm đến tối ưu nhất. Đề xuất số 1: <strong>${safe(topItem.name)}</strong> (${Number(topItem.score).toFixed(1)}/100 điểm WSM).`,
+        `✓ Đã tìm thấy <strong>${results.length}</strong> điểm đến tối ưu nhất${excludedNotice}. Đề xuất số 1: <strong>${safe(topItem.name)}</strong> (${Number(topItem.score).toFixed(1)}/100 điểm WSM).`,
         "success",
       );
       if (typeof showToast === "function") {
