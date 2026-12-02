@@ -156,17 +156,11 @@ function renderPagination(totalPages) {
     return;
   }
 
-  const pageButtons = Array.from({ length: totalPages }, (_, index) => {
-    const p = index + 1;
-    const isActive = p === currentPage;
-    return `<button type="button" class="dh-btn dh-btn-sm food-page-btn ${isActive ? "dh-btn-gradient" : "dh-btn-outline"}" data-page="${p}" ${isActive ? 'aria-current="page"' : ""}>${p}</button>`;
-  }).join("");
-
-  paginationEl.innerHTML = `
-    <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>← Trước</button>
-    ${pageButtons}
-    <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>Sau →</button>
-  `;
+  paginationEl.innerHTML = buildPaginationHtml(
+    currentPage,
+    totalPages,
+    "food-page-btn",
+  );
   paginationEl.classList.remove("d-none");
 }
 

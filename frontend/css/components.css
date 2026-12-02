@@ -36,6 +36,19 @@
   font-size: 13px;
   border-radius: 10px;
 }
+.dh-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 36px;
+  padding: 0 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
 .dh-btn-primary {
   color: #ffffff;
   background: var(--primary);

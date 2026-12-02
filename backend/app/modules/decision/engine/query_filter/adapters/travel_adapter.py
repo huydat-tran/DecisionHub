@@ -5,9 +5,9 @@
 - Adapter chịu trách nhiệm chuyển đổi dữ liệu đặc thù của địa điểm du lịch sang format chung.
 """
 
+import math
 from collections.abc import Iterable, Sequence
 from enum import Enum
-import math
 from typing import Any
 
 from app.modules.decision.criterion_fields import (
