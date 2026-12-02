@@ -59,6 +59,8 @@
 .food-page .food-hero-title {
   color: #154d3a;
   font-size: clamp(28px, 3.1vw, 42px);
+  font-style: italic;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
