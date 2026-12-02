@@ -149,7 +149,7 @@ SELECT 'Bún thang Hà Nội', 'Nước dùng gà ninh trong veo, sợi bún nh�
 WHERE NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = 'Bún thang Hà Nội');
 
 INSERT INTO foods (name, description, price, meal_type, prep_time, image_url, tags, is_active)
-SELECT 'Phở cuốn Ngũ Xã', 'Bánh phở trắng mềm cuốn thịt bò xào tỏi thơm lừng cùng rau thơm, chấm nước mắm chua ngọt.', 45000.00, 'snack', 12, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa4XAn2x93qHaRAr3IWbvYoQt29kXQgIwyLUSW6vaATQ&s=10', JSON_ARRAY('thanh đạm', 'đặc sản', 'miền Bắc'), 1
+SELECT 'Phở cuốn Ngũ Xã', 'Bánh phở trắng mềm cuốn thịt bò xào tỏi thơm lừng cùng rau thơm, chấm nước mắm chua ngọt.', 45000.00, 'breakfast', 12, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa4XAn2x93qHaRAr3IWbvYoQt29kXQgIwyLUSW6vaATQ&s=10', JSON_ARRAY('thanh đạm', 'đặc sản', 'miền Bắc'), 1
 WHERE NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = 'Phở cuốn Ngũ Xã');
 
 INSERT INTO foods (name, description, price, meal_type, prep_time, image_url, tags, is_active)
@@ -309,7 +309,7 @@ SELECT 'Bánh khoái Thượng Tứ', 'Bánh chiên giòn vàng ươm nhân tôm
 WHERE NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = 'Bánh khoái Thượng Tứ');
 
 INSERT INTO foods (name, description, price, meal_type, prep_time, image_url, tags, is_active)
-SELECT 'Bánh canh Nam Phổ Huế', 'Nước dùng sệt đỏ màu gạch cua và tôm giã nhuyễn, sợi bánh canh bột gạo mềm ấm bụng.', 35000.00, 'snack', 12, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBWsL7rZP2UscpdVRkHNXfYYdhgHRaAuTUMJb2CbfAfw&s=10', JSON_ARRAY('nước', 'nóng', 'đặc sản', 'miền Trung'), 1
+SELECT 'Bánh canh Nam Phổ Huế', 'Nước dùng sệt đỏ màu gạch cua và tôm giã nhuyễn, sợi bánh canh bột gạo mềm ấm bụng.', 35000.00, 'breakfast', 12, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBWsL7rZP2UscpdVRkHNXfYYdhgHRaAuTUMJb2CbfAfw&s=10', JSON_ARRAY('nước', 'nóng', 'đặc sản', 'miền Trung'), 1
 WHERE NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = 'Bánh canh Nam Phổ Huế');
 
 INSERT INTO foods (name, description, price, meal_type, prep_time, image_url, tags, is_active)
@@ -393,7 +393,7 @@ SELECT 'Phở khô Gia Lai (Phở hai tô)', 'Một tô bánh phở khô trộn 
 WHERE NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = 'Phở khô Gia Lai (Phở hai tô)');
 
 INSERT INTO foods (name, description, price, meal_type, prep_time, image_url, tags, is_active)
-SELECT 'Bún đỏ Buôn Ma Thuột', 'Sợi bún to nhuộm màu điều đỏ bắt mắt ăn kèm riêu cua, trứng cút, chả viên và rau cần.', 35000.00, 'snack', 12, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTdV4-I75AbiId2DkEYzpJSxsTHjcXM_XjXV86glaP3Q&s=10', JSON_ARRAY('đặc sản', 'nước', 'Tây Nguyên'), 1
+SELECT 'Bún đỏ Buôn Ma Thuột', 'Sợi bún to nhuộm màu điều đỏ bắt mắt ăn kèm riêu cua, trứng cút, chả viên và rau cần.', 35000.00, 'breakfast', 12, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTdV4-I75AbiId2DkEYzpJSxsTHjcXM_XjXV86glaP3Q&s=10', JSON_ARRAY('đặc sản', 'nước', 'Tây Nguyên'), 1
 WHERE NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = 'Bún đỏ Buôn Ma Thuột');
 
 INSERT INTO foods (name, description, price, meal_type, prep_time, image_url, tags, is_active)
