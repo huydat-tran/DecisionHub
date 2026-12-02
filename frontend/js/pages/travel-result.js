@@ -463,7 +463,7 @@
       DHResults.initSidebar();
     }
 
-    // Tự động phân tích và tải gợi ý mặc định ngay khi mở trang
-    fetchRecommend();
+    // Mặc định khi mở trang chưa submit form: hiển thị trạng thái chờ nhập tiêu chí
+    switchResultsView("initial");
   });
 })(window);
