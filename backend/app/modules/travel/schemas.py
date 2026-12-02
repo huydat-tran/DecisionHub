@@ -129,6 +129,11 @@ class TravelRecommendRequest(BaseModel):
         ge=0,
         description="Ngân sách tối đa (VND)",
     )
+    min_duration: float | None = Field(
+        default=None,
+        ge=0,
+        description="Thời lượng tối thiểu (giờ)",
+    )
     max_duration: float | None = Field(
         default=None,
         ge=0,
@@ -158,6 +163,16 @@ class TravelRecommendRequest(BaseModel):
     def clean_preferred_activities(cls, value: list[str] | None) -> list[str]:
         return normalize_str_list(value)
 
+    @model_validator(mode="after")
+    def validate_duration_range(self) -> "TravelRecommendRequest":
+        if (
+            self.min_duration is not None
+            and self.max_duration is not None
+            and self.min_duration > self.max_duration
+        ):
+            raise ValueError("Thời lượng tối thiểu không được lớn hơn thời lượng tối đa.")
+        return self
+
 
 class RecommendedTravelResponse(BaseModel):
     """Thông tin một địa điểm du lịch được đề xuất kèm điểm WSM và lý do."""
@@ -186,6 +201,7 @@ class TravelAppliedFilters(BaseModel):
     """Thông tin các bộ lọc đã áp dụng trong yêu cầu gợi ý."""
 
     budget_max: int | None = None
+    min_duration: float | None = None
     max_duration: float | None = None
     region: str | None = None
     activity_type: str | None = None

@@ -58,7 +58,7 @@ from app.modules.decision.schema import (
     DecisionHistoryListResponse,
     DecisionRecommendRequest,
 )
-from app.modules.travel.adapter import (
+from app.modules.decision.engine.query_filter.adapters.travel_adapter import (
     adapt_travel_candidates,
     adapt_travel_criteria,
 )
@@ -753,6 +753,11 @@ def evaluate_travel_recommendation(
         if payload.budget_max is not None and cost > payload.budget_max:
             reasons.append(
                 f"Chi phí {_format_vnd(cost)} vượt quá ngân sách tối đa {_format_vnd(payload.budget_max)}."
+            )
+        min_dur = getattr(payload, "min_duration", None)
+        if min_dur is not None and duration < min_dur:
+            reasons.append(
+                f"Thời lượng {duration:.1f}h ngắn hơn thời lượng tối thiểu {min_dur:.1f}h."
             )
         if payload.max_duration is not None and duration > payload.max_duration:
             reasons.append(

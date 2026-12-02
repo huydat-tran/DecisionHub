@@ -174,6 +174,23 @@ class TestTravelRecommendation(unittest.TestCase):
         item_names = {item["name"] for item in items}
         self.assertEqual(item_names, {"Quần thể Tràng An", "Vịnh Hạ Long"})
 
+    def test_filter_by_duration_range_min_and_max(self) -> None:
+        """Lọc theo khoảng thời lượng [min_duration, max_duration] loại điểm quá ngắn và quá dài."""
+        response = self.client.post(
+            "/api/v1/travel/recommend",
+            json={"min_duration": 6.0, "max_duration": 7.5},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()["data"]
+
+        items = data["items"]
+        # Hạ Long (6.5h) và Bà Nà (7.0h) thỏa [6.0, 7.5]; Tràng An (5.0h) & Hội An (8.0h) bị loại
+        self.assertEqual({item["name"] for item in items}, {"Vịnh Hạ Long", "Bà Nà Hills"})
+        self.assertEqual(data["total_excluded"], 2)
+        self.assertEqual(data["applied_filters"]["min_duration"], 6.0)
+        self.assertEqual(data["applied_filters"]["max_duration"], 7.5)
+        self.assertTrue(any("khoảng 6.0h - 7.5h" in r for r in items[0]["reasons"]))
+
     def test_combined_filters_budget_duration_region(self) -> None:
         """Kết hợp lọc ngân sách, thời lượng và khu vực."""
         response = self.client.post(
@@ -234,6 +251,12 @@ class TestTravelRecommendation(unittest.TestCase):
             json={"max_duration": -2.0},
         )
         self.assertEqual(res_dur.status_code, 422)
+
+        res_range = self.client.post(
+            "/api/v1/travel/recommend",
+            json={"min_duration": 24.0, "max_duration": 12.0},
+        )
+        self.assertEqual(res_range.status_code, 422)
 
     def test_list_travel_places(self) -> None:
         """Endpoint GET /api/v1/travel trả về danh sách địa điểm khám phá."""

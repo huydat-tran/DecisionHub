@@ -307,7 +307,10 @@ class TestPipelineIntegratesFiltering(unittest.TestCase):
 
 from app.modules.decision.engine.filters import filter_and_explain_candidates
 from app.modules.decision.engine.pipeline import evaluate_decision
-from app.modules.travel.adapter import adapt_travel_candidates, adapt_travel_criteria
+from app.modules.decision.engine.query_filter.adapters.travel_adapter import (
+    adapt_travel_candidates,
+    adapt_travel_criteria,
+)
 from app.modules.travel.models import TravelPlace, TravelRegion
 
 

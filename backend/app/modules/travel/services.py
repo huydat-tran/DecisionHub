@@ -38,7 +38,16 @@ def _build_travel_reasons(
         reasons.append(f"Chi phí tham khảo: {_format_vnd(cost)}")
 
     # 2. Lý do Thời lượng
-    if payload.max_duration is not None:
+    min_dur = getattr(payload, "min_duration", None)
+    if min_dur is not None and payload.max_duration is not None:
+        reasons.append(
+            f"Thời lượng {duration:.1f}h nằm trong khoảng {min_dur:.1f}h - {payload.max_duration:.1f}h"
+        )
+    elif min_dur is not None:
+        reasons.append(
+            f"Thời lượng {duration:.1f}h đáp ứng tối thiểu {min_dur:.1f}h"
+        )
+    elif payload.max_duration is not None:
         reasons.append(
             f"Thời lượng {duration:.1f}h phù hợp giới hạn {payload.max_duration:.1f}h"
         )
@@ -102,6 +111,7 @@ def build_travel_decision_response(
         limit=payload.limit,
         applied_filters=TravelAppliedFilters(
             budget_max=payload.budget_max,
+            min_duration=getattr(payload, "min_duration", None),
             max_duration=payload.max_duration,
             region=region_str,
             activity_type=payload.activity_type,
