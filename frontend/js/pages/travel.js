@@ -87,18 +87,7 @@
     const duration = esc(String(item.estimated_duration ?? "0"));
     const rating = item.rating != null ? Number(item.rating).toFixed(1) : "4.5";
     const activity = esc(item.activity_type || "Trải nghiệm");
-    const desc = esc(item.description || "");
     const imgSrc = esc(item.image_url || DEFAULT_IMAGE);
-
-    const rawHighlights = Array.isArray(item.highlights)
-      ? item.highlights
-      : typeof item.highlights === "string"
-        ? item.highlights.split(",")
-        : [];
-    const highlights = rawHighlights
-      .slice(0, 3)
-      .map((h) => `<span class="travel-tag-pill">${esc(String(h).trim())}</span>`)
-      .join("");
 
     return `
       <div class="col-12 col-md-6 col-xl-4">
@@ -125,10 +114,6 @@
                 <div class="travel-duration-val">${duration} giờ</div>
               </div>
             </div>
-
-            ${highlights ? `<div class="travel-tags-wrap">${highlights}</div>` : ""}
-
-            ${desc ? `<p class="travel-card-desc">${desc}</p>` : ""}
 
             <div class="travel-card-footer">
               <span class="travel-activity-chip">${activity}</span>

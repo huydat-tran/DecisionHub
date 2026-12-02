@@ -3,16 +3,18 @@
    Premium Editorial Food Discovery – Emerald Identity
    ========================================================== */
 
-/* Illustrated Full-Bleed Hero Banner */
+/* Illustrated Card Hero Banner (đồng bộ kiểu Travel) */
 .food-page .food-hero {
   position: relative;
   width: 100%;
-  min-height: 215px;
+  min-height: 205px;
   display: flex;
   align-items: center;
+  border-radius: 18px;
   overflow: hidden;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
   background-color: #f6f3df;
+  box-shadow: var(--shadow-md);
 }
 
 .food-page .food-hero::before {
@@ -31,9 +33,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 34px var(--dh-page-padding);
+  padding: 32px 36px;
 }
 
 .food-page .food-hero-copy {
@@ -85,7 +85,9 @@
 }
 
 .food-page .food-main-content {
-  padding-top: 26px;
+  max-width: 1460px;
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
 /* Filter Control Strip */
@@ -714,8 +716,12 @@
 }
 
 @media (max-width: 991.98px) {
+  .food-page .food-hero {
+    margin-bottom: 24px;
+  }
+
   .food-page .food-hero-inner {
-    padding: 28px 22px;
+    padding: 26px 24px;
   }
 
   .food-page .food-hero::after {
@@ -740,10 +746,12 @@
 @media (max-width: 767.98px) {
   .food-page .food-hero {
     min-height: 180px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 20px;
   }
 
   .food-page .food-hero-inner {
-    padding: 24px 16px;
+    padding: 22px 18px;
   }
 
   .food-page .food-hero-title {
