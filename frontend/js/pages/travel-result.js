@@ -8,11 +8,11 @@
   "use strict";
 
   // ── Mapping cấu hình ───────────────────────────────────────────────────────
-  const DURATION_TO_HOURS = {
-    "1": 12,    // Đi trong ngày (< 12 giờ)
-    "2-3": 48,  // 2 - 3 ngày (24 - 48 giờ)
-    "4-5": null,// 4 - 5 ngày (không giới hạn trên)
-    "all": null,
+  const DURATION_RANGE_MAP = {
+    "1": { min: null, max: 12 },      // Đi trong ngày (<= 12 giờ)
+    "2-3": { min: 24, max: 48 },      // 2 - 3 ngày (24 - 48 giờ)
+    "4-5": { min: 48.1, max: null },  // 4 - 5 ngày (> 48 giờ)
+    "all": { min: null, max: null },
   };
 
   const REGION_MAP = {
@@ -172,9 +172,14 @@
       payload.budget_max = state.budgetMax;
     }
 
-    const maxDur = DURATION_TO_HOURS[state.duration];
-    if (maxDur !== null && maxDur !== undefined) {
-      payload.max_duration = maxDur;
+    const durRange = DURATION_RANGE_MAP[state.duration];
+    if (durRange) {
+      if (durRange.min !== null && durRange.min !== undefined) {
+        payload.min_duration = durRange.min;
+      }
+      if (durRange.max !== null && durRange.max !== undefined) {
+        payload.max_duration = durRange.max;
+      }
     }
 
     const reg = REGION_MAP[state.region];

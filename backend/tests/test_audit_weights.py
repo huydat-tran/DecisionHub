@@ -6,7 +6,7 @@ Nguồn quy tắc weights (đối chiếu từ source code):
   - TỔNG 3 trọng số phải bằng 1.0 (sai số 1e-6)
 - Food weights lưu ở DB: bảng `decision_criteria` (domain='food'), fallback
   price=0.40 / preference=0.35 / prep_time=0.25
-- Travel: `app/modules/travel/adapter.py` -> `_normalize_custom_weights`
+- Travel: `app/modules/decision/engine/query_filter/adapters/travel_adapter.py` -> `_normalize_custom_weights`
   - mỗi trọng số trong [0, 1], tổng phải bằng 1.0
   - Travel KHÔNG có trường `weights` trong `TravelRecommendRequest` → trọng số
     Travel lấy cố định từ `decision_criteria` domain='travel'
@@ -381,7 +381,9 @@ class TestTravelWeightsValidation(AuditWeightsBaseTest):
 
     def test_d24_travel_normalize_custom_weights_rejects_invalid_sum(self):
         """Kiểm tra trực tiếp quy tắc của `_normalize_custom_weights`."""
-        from app.modules.travel.adapter import _normalize_custom_weights
+        from app.modules.decision.engine.query_filter.adapters.travel_adapter import (
+            _normalize_custom_weights,
+        )
 
         with self.assertRaises(ValueError) as ctx:
             _normalize_custom_weights({"estimated_cost": 0.5, "estimated_duration": 0.3})

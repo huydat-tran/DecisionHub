@@ -272,7 +272,10 @@ class TestScoreCandidatesFood(unittest.TestCase):
 
 from app.modules.decision.engine.pipeline import evaluate_decision
 from app.modules.decision.models import DecisionCriterion
-from app.modules.travel.adapter import adapt_travel_candidates, adapt_travel_criteria
+from app.modules.decision.engine.query_filter.adapters.travel_adapter import (
+    adapt_travel_candidates,
+    adapt_travel_criteria,
+)
 from app.modules.travel.models import TravelPlace, TravelRegion
 
 
