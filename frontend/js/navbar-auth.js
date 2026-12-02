@@ -36,6 +36,21 @@
     return api.appUrl(target);
   }
 
+  // Trang đang xem (tính từ thư mục gốc frontend) để quay lại sau khi đăng nhập.
+  function currentPage() {
+    return api.pathFromFrontendRoot() + window.location.search;
+  }
+
+  // Link tới trang đăng nhập, kèm trang cần quay lại.
+  function loginUrl() {
+    return api.loginUrl();
+  }
+
+  // Link tới trang đăng ký, kèm trang cần quay lại.
+  function registerUrl() {
+    return relativeUrl("pages/signup.html") + "?mode=register&redirect=" + encodeURIComponent(currentPage());
+  }
+
   // ----- Menu tài khoản (dropdown) -----
 
   function dropdown() {
@@ -99,7 +114,7 @@
     button.className = "dh-btn dh-btn-sm dh-btn-outline";
     button.style.textDecoration = "none";
     button.setAttribute("data-register-btn", "");
-    button.href = relativeUrl("pages/signup.html") + "?mode=register";
+    button.href = registerUrl();
     button.textContent = "Đăng ký";
     loginBtn.parentNode.insertBefore(button, loginBtn.nextSibling);
     return button;
@@ -116,19 +131,26 @@
 
     ensureRegisterButton();
 
-    const loginBtn = loginButton();
-    if (loginBtn) loginBtn.classList.remove("d-none");
+    // Nhớ trang đang xem -> đăng nhập xong quay lại đúng trang đó.
+    document.querySelectorAll("[data-login-btn]").forEach(function (button) {
+      button.classList.remove("d-none");
+      button.setAttribute("href", loginUrl());
+    });
 
     const regBtn = registerButton();
-    if (regBtn) regBtn.classList.remove("d-none");
+    if (regBtn) {
+      regBtn.classList.remove("d-none");
+      regBtn.setAttribute("href", registerUrl());
+    }
   }
 
   // ----- Trạng thái User -----
 
   // Đã đăng nhập: hiện avatar + tên người dùng, ẩn nút Đăng nhập / Đăng ký.
   function showUser(profile) {
-    const loginBtn = loginButton();
-    if (loginBtn) loginBtn.classList.add("d-none");
+    document.querySelectorAll("[data-login-btn]").forEach(function (button) {
+      button.classList.add("d-none");
+    });
 
     const regBtn = registerButton();
     if (regBtn) regBtn.classList.add("d-none");
@@ -162,7 +184,7 @@
     api.session.clear();
     showLogin();
     closeDropdown();
-    window.location.href = relativeUrl("demo-design-system.html");
+    window.location.href = relativeUrl("dashboard.html");
   }
 
   // ----- Sự kiện -----

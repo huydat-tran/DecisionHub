@@ -72,9 +72,9 @@ check(
 // Case 2: USER đăng nhập thành công -> User Homepage
 ctx = loadSignup();
 check(
-  "USER -> User Homepage (demo-design-system.html)",
+  "USER -> User Homepage (dashboard.html)",
   ctx.__redirect("USER"),
-  "../demo-design-system.html",
+  "../dashboard.html",
 );
 
 // Role không xác định -> về User Homepage (an toàn, không vào khu vực quản trị)
@@ -82,13 +82,13 @@ ctx = loadSignup();
 check(
   "Role lạ -> User Homepage",
   ctx.__redirect("UNKNOWN"),
-  "../demo-design-system.html",
+  "../dashboard.html",
 );
 ctx = loadSignup();
 check(
   "Không có role -> User Homepage",
   ctx.__redirect(undefined),
-  "../demo-design-system.html",
+  "../dashboard.html",
 );
 
 // ADMIN luôn về Admin Dashboard, kể cả khi có ?redirect= trỏ về trang người dùng
@@ -112,11 +112,43 @@ ctx = loadSignup("/frontend/pages/signup.html", "?redirect=https://evil.example.
 check(
   "USER có ?redirect= ngoài nội bộ -> User Homepage",
   ctx.__redirect("USER"),
-  "../demo-design-system.html",
+  "../dashboard.html",
+);
+
+// USER có ?redirect= tới trang ở thư mục gốc frontend -> quay lại trang đó
+ctx = loadSignup("/frontend/pages/signup.html", "?redirect=index.html");
+check(
+  "USER có ?redirect= tới trang gốc -> quay lại trang đó",
+  ctx.__redirect("USER"),
+  "../index.html",
+);
+
+// USER có ?redirect= kèm query string -> giữ nguyên query string
+ctx = loadSignup("/frontend/pages/signup.html", "?redirect=pages%2Ffood.html%3Fq%3Dpho");
+check(
+  "USER có ?redirect= kèm query string -> giữ query string",
+  ctx.__redirect("USER"),
+  "food.html?q=pho",
+);
+
+// ?redirect= dạng javascript: -> chặn, về User Homepage
+ctx = loadSignup("/frontend/pages/signup.html", "?redirect=javascript:alert(1)");
+check(
+  "USER có ?redirect= javascript: -> User Homepage",
+  ctx.__redirect("USER"),
+  "../dashboard.html",
+);
+
+// ?redirect= dạng đường dẫn leo thư mục -> chặn, về User Homepage
+ctx = loadSignup("/frontend/pages/signup.html", "?redirect=../../etc/passwd");
+check(
+  "USER có ?redirect= leo thư mục -> User Homepage",
+  ctx.__redirect("USER"),
+  "../dashboard.html",
 );
 
 // Trang ở thư mục gốc frontend -> đường dẫn không có tiền tố ".."
-ctx = loadSignup("/frontend/demo-design-system.html");
+ctx = loadSignup("/frontend/dashboard.html");
 check(
   "ADMIN từ trang thư mục gốc -> admin/pages/dashboard.html",
   ctx.__redirect("ADMIN"),

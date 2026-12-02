@@ -996,7 +996,7 @@
              <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" data-action="status-retry">↻ Thử lại</button>
              ${
                classified.isAuthError
-                 ? `<a href="signup.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">Đăng nhập lại</a>`
+                 ? `<a href="${api.loginUrl()}" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">Đăng nhập lại</a>`
                  : ""
              }
            </div>`

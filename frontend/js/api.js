@@ -142,6 +142,12 @@ function showErrorToast(message) {
   if (typeof showToast === "function") showToast(message, "error");
 }
 
+// Link tới trang đăng nhập, kèm trang đang xem để quay lại sau khi đăng nhập.
+function loginUrl() {
+  const back = pathFromFrontendRoot() + window.location.search;
+  return appUrl(LOGIN_PAGE) + "?redirect=" + encodeURIComponent(back);
+}
+
 // Đưa người dùng về trang đăng nhập, nhớ lại trang đang xem để quay lại sau khi
 // đăng nhập. Không chuyển hướng nếu đang ở trang đăng nhập (tránh vòng lặp).
 function redirectToLogin(message) {
@@ -152,8 +158,7 @@ function redirectToLogin(message) {
   if (message) showErrorToast(message);
 
   // Lưu trang đang xem (tính từ thư mục gốc frontend) để quay lại sau khi đăng nhập.
-  const back = pathFromFrontendRoot() + window.location.search;
-  const target = appUrl(LOGIN_PAGE) + "?redirect=" + encodeURIComponent(back);
+  const target = loginUrl();
 
   // Chờ một chút để người dùng kịp đọc thông báo trước khi rời trang.
   setTimeout(function () {
@@ -287,5 +292,7 @@ const api = {
   delete: (path, options) => request("delete", path, undefined, undefined, options),
   session,
   appUrl,
+  pathFromFrontendRoot,
+  loginUrl,
   redirectToLogin,
 };
