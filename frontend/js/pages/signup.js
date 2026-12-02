@@ -108,7 +108,7 @@ const toggleTheme = () => {
 // - USER  -> User Homepage (trang Tổng quan của giao diện người dùng)
 const ROLE_HOME = {
     ADMIN: "admin/pages/dashboard.html",
-    USER: "demo-design-system.html",
+    USER: "dashboard.html",
 };
 
 const DEFAULT_ROLE_HOME = ROLE_HOME.USER;
@@ -138,11 +138,20 @@ function getRedirectUrl(role) {
 
   if (!target) return api.appUrl(roleHome);
   // Chỉ cho phép đường dẫn nội bộ của frontend, không chuyển ra ngoài domain.
-  if (!target.startsWith("pages/") && !target.startsWith("demo-design-system.html")) {
-    return api.appUrl(roleHome);
-  }
+  if (!isInternalPath(target)) return api.appUrl(roleHome);
   // Chuyển sang đường dẫn tương đối cho thư mục pages/ của trang này.
   return api.appUrl(target);
+}
+
+// Đường dẫn hợp lệ để quay lại: nằm trong frontend, không phải URL tuyệt đối
+// và không trỏ ra ngoài (không scheme, không "..", không "//").
+function isInternalPath(target) {
+  const path = target.split("?")[0].split("#")[0];
+  if (!path) return false;
+  if (path.includes(":")) return false; // javascript:, http:, https:...
+  if (path.startsWith("/") || path.startsWith("..")) return false;
+  if (path.startsWith("//")) return false;
+  return true;
 }
 
 // Mở thẳng form đăng ký khi được yêu cầu (nút "Đăng ký" ở navbar).

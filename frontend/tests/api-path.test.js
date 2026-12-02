@@ -50,22 +50,22 @@ check(
   "signup.html",
 );
 check(
-  "pages/profile.html -> demo-design-system.html",
-  ctx.appUrl("demo-design-system.html"),
-  "../demo-design-system.html",
+  "pages/profile.html -> dashboard.html",
+  ctx.appUrl("dashboard.html"),
+  "../dashboard.html",
 );
 
 // Trang o thu muc goc frontend/
-ctx = loadApi("/frontend/demo-design-system.html");
+ctx = loadApi("/frontend/dashboard.html");
 check(
   "root -> pages/signup.html",
   ctx.appUrl("pages/signup.html"),
   "pages/signup.html",
 );
 check(
-  "root -> demo-design-system.html",
-  ctx.appUrl("demo-design-system.html"),
-  "demo-design-system.html",
+  "root -> dashboard.html",
+  ctx.appUrl("dashboard.html"),
+  "dashboard.html",
 );
 
 // frontend phuc vu o thu muc con (vi du /web/frontend/)
@@ -76,9 +76,9 @@ check(
   "signup.html",
 );
 check(
-  "nested frontend pages/food.html -> demo-design-system.html",
-  ctx.appUrl("demo-design-system.html"),
-  "../demo-design-system.html",
+  "nested frontend pages/food.html -> dashboard.html",
+  ctx.appUrl("dashboard.html"),
+  "../dashboard.html",
 );
 
 // Token het han -> session.isLoggedIn() false
