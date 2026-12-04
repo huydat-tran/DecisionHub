@@ -239,14 +239,17 @@
   }
 
   // ── Gọi API ────────────────────────────────────────────────────────────────
-  async function fetchRecommend() {
+  async function fetchRecommend(options = {}) {
+    const saveHistory = options.saveHistory === true;
     setLoading(true);
     showState("loading");
     if (resultsCount) resultsCount.textContent = "Đang tải...";
 
     try {
       const payload  = buildPayload();
-      const response = await api.post("/api/v1/travel/recommend", payload);
+      const response = await api.post("/api/v1/travel/recommend", payload, {
+        authMode: saveHistory ? "optional" : "none",
+      });
 
       state.lastItems = (response.data && response.data.items) ? response.data.items : [];
       const sorted = sortItems(state.lastItems);
@@ -353,7 +356,7 @@
 
     // Nút tìm kiếm
     if (btnSearch) {
-      btnSearch.addEventListener("click", fetchRecommend);
+      btnSearch.addEventListener("click", () => fetchRecommend({ saveHistory: true }));
     }
 
     // Nút đặt lại
