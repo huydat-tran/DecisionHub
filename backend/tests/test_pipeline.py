@@ -63,15 +63,15 @@ class TestDecisionEnginePipeline(unittest.TestCase):
         # Bước 3: Sắp xếp và xếp hạng
         ranked = rank_candidates(calculated)
 
-        # Min-Max với 3 ứng viên này:
-        #   price [30k,40k,20k]: min=20k,max=40k → A=50%, B=0%, C=100%
-        #   preference [100,50,50]: min=50,max=100 → A=100%, B=0%, C=0%
-        #   prep_time [15,10,20]: min=10,max=20 → A=50%, B=100%, C=0%
-        # WSM: A=0.4×50+0.35×100+0.25×50=67.50, C=0.4×100=40.00, B=0.25×100=25.00
+        # Tỷ lệ nghịch cho cost + Min-Max cho benefit với 3 ứng viên này:
+        #   price [30k,40k,20k]: min=20k → A=66.67, B=50.0, C=100.0
+        #   preference [100,50,50]: min=50,max=100 → A=100.0, B=0.0, C=0.0
+        #   prep_time [15,10,20]: min=10 → A=66.67, B=100.0, C=50.0
+        # WSM: A=0.4×66.67+0.35×100+0.25×66.67=78.34, C=0.4×100+0.25×50=52.50, B=0.4×50+0.25×100=45.00
         self.assertEqual([r["name"] for r in ranked], ["Món A", "Món C", "Món B"])
-        self.assertEqual(ranked[0]["score"], 67.50)
-        self.assertEqual(ranked[1]["score"], 40.00)
-        self.assertEqual(ranked[2]["score"], 25.00)
+        self.assertEqual(ranked[0]["score"], 78.34)
+        self.assertEqual(ranked[1]["score"], 52.50)
+        self.assertEqual(ranked[2]["score"], 45.00)
         self.assertEqual([r["rank"] for r in ranked], [1, 2, 3])
 
     def test_pipeline_evaluate_helper(self) -> None:

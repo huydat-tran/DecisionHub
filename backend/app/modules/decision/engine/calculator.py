@@ -92,17 +92,23 @@ def calculate_preference_score(
     food_tags: Sequence[str] | set[str] | None,
     preferred_tags: Sequence[str] | set[str] | None,
 ) -> float:
-    """Tiêu chí 2: Sở thích (Hướng BENEFIT ↑ - khớp càng nhiều tag người dùng chọn thì điểm càng cao).
+    """Tiêu chí 2: Sở thích / Khẩu vị (Hướng BENEFIT ↑ - khớp càng nhiều tag người dùng chọn thì điểm càng cao).
 
-    Công thức API Contract:
-    - Nếu có chọn tag: 100 * (số tag khớp / tổng tag người dùng chọn)
-    - Nếu KHÔNG chọn tag: mặc định 50.0 (điểm trung tính).
-    Ví dụ: Người dùng chọn 2 tags, món khớp 1 tag -> 100 * (1/2) = 50.0 điểm.
+    Công thức:
+    Điểm khẩu vị = (Số khẩu vị trùng khớp / Tổng số khẩu vị người dùng chọn) × 100
+    - Nếu có chọn khẩu vị: 100 * (số khẩu vị khớp / tổng khẩu vị người dùng chọn)
+    - Nếu KHÔNG chọn khẩu vị: mặc định 50.0 (điểm trung tính).
+
+    Ví dụ người dùng chọn Cay và Chua:
+    - Món có cả Cay và Chua: 100.0 điểm.
+    - Món chỉ có Cay hoặc Chua: 50.0 điểm.
+    - Món không có khẩu vị nào trùng khớp: 0.0 điểm.
 
     Dùng chung `score_preference()` của scoring.py để chỉ có một nơi định nghĩa
     cách khớp tag (chuẩn hóa hoa/thường, khoảng trắng, trùng lặp).
     """
-    return 100.0 * score_preference(food_tags, preferred_tags)
+    raw_score = 100.0 * score_preference(food_tags, preferred_tags)
+    return max(0.0, min(100.0, raw_score))
 
 
 def calculate_prep_time_score(prep_time: float, max_prep_time: float | None) -> float:
@@ -150,7 +156,7 @@ def calculate_food_wsm(
         max_prep_time: Giới hạn thời gian chuẩn bị (None = không giới hạn).
         preferred_tags: Tag ưa thích người dùng chọn (None = không chọn).
         weights: Trọng số từ DB (load bằng load_food_weights).
-                 Nếu None → tự dùng hằng số FALLBACK.
+                Nếu None → tự dùng hằng số FALLBACK.
 
     Returns:
         FoodWSMResult: Chứa tổng điểm `score` (số thực chưa làm tròn) và chi tiết `criteria_scores`.

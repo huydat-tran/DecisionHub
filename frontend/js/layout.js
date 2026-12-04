@@ -8,7 +8,7 @@
 // Thêm trang mới vào menu: thêm 1 dòng vào mảng này (đường dẫn tính từ thư mục frontend/)
 const MENU = [
   { href: "index.html", label: "Trang chủ" },
-  { href: "demo-design-system.html", label: "Giao diện mẫu (Demo)" },
+  { href: "dashboard.html", label: "Giao diện mẫu (Demo)" },
 ];
 
 function renderLayout() {

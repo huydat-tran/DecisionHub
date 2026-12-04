@@ -12,7 +12,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.modules.decision.engine.pipeline import evaluate_decision
 from app.modules.decision.models import DecisionCriterion
-from app.modules.travel.adapter import (
+from app.modules.decision.engine.query_filter.adapters.travel_adapter import (
     adapt_travel_candidate,
     adapt_travel_candidates,
     adapt_travel_criteria,

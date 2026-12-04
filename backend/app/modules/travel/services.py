@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from app.modules.travel.repository import get_active_travel_places
 from app.modules.travel.schemas import (
     RecommendedTravelResponse,
     TravelAppliedFilters,
@@ -37,7 +38,16 @@ def _build_travel_reasons(
         reasons.append(f"Chi phí tham khảo: {_format_vnd(cost)}")
 
     # 2. Lý do Thời lượng
-    if payload.max_duration is not None:
+    min_dur = getattr(payload, "min_duration", None)
+    if min_dur is not None and payload.max_duration is not None:
+        reasons.append(
+            f"Thời lượng {duration:.1f}h nằm trong khoảng {min_dur:.1f}h - {payload.max_duration:.1f}h"
+        )
+    elif min_dur is not None:
+        reasons.append(
+            f"Thời lượng {duration:.1f}h đáp ứng tối thiểu {min_dur:.1f}h"
+        )
+    elif payload.max_duration is not None:
         reasons.append(
             f"Thời lượng {duration:.1f}h phù hợp giới hạn {payload.max_duration:.1f}h"
         )
@@ -101,6 +111,7 @@ def build_travel_decision_response(
         limit=payload.limit,
         applied_filters=TravelAppliedFilters(
             budget_max=payload.budget_max,
+            min_duration=getattr(payload, "min_duration", None),
             max_duration=payload.max_duration,
             region=region_str,
             activity_type=payload.activity_type,
@@ -121,3 +132,29 @@ def build_travel_decision_response(
         message = f"Đề xuất {len(items)} địa điểm du lịch phù hợp nhất."
 
     return decision_data, message
+
+
+def get_all_travel_places(db: Any) -> list[dict[str, Any]]:
+    """Lấy danh sách tất cả địa điểm du lịch đang hoạt động phục vụ hiển thị catalog."""
+    places = get_active_travel_places(db)
+    items: list[dict[str, Any]] = []
+    for p in places:
+        if isinstance(p, dict):
+            items.append(dict(p))
+        else:
+            items.append({
+                "id": p.id,
+                "destination_id": p.id,
+                "name": p.name,
+                "province_city": p.province_city,
+                "region": p.region.value if hasattr(p.region, "value") else str(p.region),
+                "estimated_cost": p.estimated_cost,
+                "estimated_duration": float(p.estimated_duration) if p.estimated_duration is not None else 0.0,
+                "activity_type": p.activity_type,
+                "highlights": p.highlights_list if hasattr(p, "highlights_list") else (p.highlights.split(",") if p.highlights else []),
+                "description": p.description,
+                "image_url": p.image_url,
+                "rating": float(p.rating) if p.rating is not None else 4.5,
+                "is_active": p.is_active,
+            })
+    return items

@@ -1,377 +1,425 @@
 // =============================================================================
-// Travel – nối API POST /api/v1/travel/recommend
-// Lọc ngân sách/thời lượng/vùng/sở thích ở backend, hiển thị kết quả WSM.
+// Trang Khám phá du lịch (Travel Catalog & Quick Filter)
+// - Tải danh sách điểm đến du lịch từ API GET /api/v1/travel (fallback /recommend)
+// - Lọc nhanh client-side theo từ khóa topbar, vùng miền, sắp xếp và phân trang 6 điểm/trang
+// - Xem thông tin chi tiết điểm đến qua Modal #detail_travel
 // =============================================================================
 
 (function () {
   "use strict";
 
-  // ── Map giá trị chip/select → tham số API ──────────────────────────────────
+  const DEFAULT_IMAGE = "../assets/images/travel/halong.jpg";
+  const ITEMS_PER_PAGE = 6;
 
-  // duration select value → max_duration (giờ) gửi lên API
-  const DURATION_TO_HOURS = {
-    "1":   12,   // đi trong ngày
-    "2-3": 48,   // 2–3 ngày
-    "4-5": null, // không giới hạn
-    "all": null,
+  // ── DOM Elements ───────────────────────────────────────────────────────────
+  const topbarSearchInput = document.getElementById("travel-topbar-search");
+  const regionChips = document.querySelectorAll("#chip-catalog-regions .dh-chip");
+  const sortSelect = document.getElementById("travel-catalog-sort");
+  const countEl = document.getElementById("travel-catalog-count");
+  const paginationEl = document.getElementById("travel-pagination");
+
+  const loadingEl = document.getElementById("travel-loading");
+  const emptyEl = document.getElementById("travel-empty");
+  const errorEl = document.getElementById("travel-error");
+  const errorMessageEl = document.getElementById("travel-error-message");
+  const btnRetryEl = document.getElementById("btn-travel-retry");
+  const btnEmptyResetEl = document.getElementById("btn-travel-empty-reset");
+
+  const gridEl = document.getElementById("travel-catalog-grid");
+
+  // Modal chi tiết
+  const modalEl = document.getElementById("detail_travel");
+  const modalCardEl = modalEl ? modalEl.querySelector(".travel-detail-modal") : null;
+  const detailImgEl = document.getElementById("detailTravelImage");
+  const btnCloseModal = document.getElementById("btnCloseTravelDetail");
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let allPlaces = [];
+  let filteredPlaces = [];
+  let currentPage = 1;
+  let filterState = {
+    keyword: "",
+    region: "all",
+    sortBy: "default",
   };
 
-  // region chip → enum backend (TravelRegion)
-  const REGION_MAP = {
-    "bac":       "Bắc",
-    "trung":     "Trung",
-    "nam":       "Nam",
-    "tay-nguyen":"Tây Nguyên",
-    "tay-nam-bo":"Tây Nam Bộ",
-    "all":       null,
-  };
-
-  // preference select → preferred_activities gửi lên API
-  const PREF_MAP = {
-    "bien":       ["biển", "nghỉ dưỡng biển", "du thuyền"],
-    "thien-nhien":["thiên nhiên", "khám phá", "sinh thái"],
-    "van-hoa":    ["văn hóa", "lịch sử", "di sản"],
-    "giai-tri":   ["vui chơi", "giải trí", "check-in"],
-    "chua-lanh":  ["nghỉ dưỡng", "chữa lành", "chăm sóc"],
-    "all":        [],
-  };
-
-  // ── DOM ───────────────────────────────────────────────────────────────────
-  const maxBudgetInput  = document.getElementById("travel-max-budget");
-  const durationSelect  = document.getElementById("travel-duration-select");
-  const preferenceSelect= document.getElementById("travel-preference-select");
-  const sortSelect      = document.getElementById("travel-sort-select");
-  const btnSearch       = document.getElementById("btn-travel-search");
-  const btnReset        = document.getElementById("btn-travel-reset");
-  const btnEmptyReset   = document.getElementById("btn-travel-empty-reset");
-
-  const regionChips     = document.querySelectorAll("#chip-travel-regions .dh-chip");
-  const budgetChips     = document.querySelectorAll("#chip-travel-budgets .dh-chip");
-
-  const resultsGrid     = document.getElementById("travel-results-grid");
-  const resultsCount    = document.getElementById("travel-results-count");
-  const emptyState      = document.getElementById("travel-empty");
-
-  // ── Trạng thái UI ─────────────────────────────────────────────────────────
-  const state = {
-    region:     "all",
-    budgetMax:  null,   // số nguyên VND hoặc null
-    duration:   "all",
-    preference: "all",
-    sortBy:     "wsm",
-    lastItems:  [],     // cache kết quả để sort lại client-side
-  };
-
-  // ── Render helpers ─────────────────────────────────────────────────────────
+  // ── Helpers ────────────────────────────────────────────────────────────────
   function esc(str) {
-    return typeof escapeHtml === "function" ? escapeHtml(str) : String(str ?? "");
+    if (typeof escapeHtml === "function") return escapeHtml(str);
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   }
 
   function fmtVnd(amount) {
     if (typeof formatMoney === "function") return formatMoney(amount);
-    return Number(amount).toLocaleString("vi-VN") + " ₫";
+    return Number(amount || 0).toLocaleString("vi-VN") + " ₫";
   }
 
-  function setLoading(on) {
-    if (!btnSearch) return;
-    btnSearch.disabled = on;
-    btnSearch.textContent = on ? "⏳ Đang tìm kiếm..." : "🔍 Tìm kiếm & Gợi ý điểm đến";
+  function applyImageFallback(img) {
+    if (!(img instanceof HTMLImageElement) || img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = "1";
+    img.src = DEFAULT_IMAGE;
   }
 
-  function showState(mode) {
-    // mode: "loading" | "empty" | "results" | "error"
-    if (!resultsGrid || !emptyState) return;
-    resultsGrid.innerHTML = "";
-    emptyState.classList.add("d-none");
-
-    if (mode === "loading") {
-      resultsGrid.innerHTML = `
-        <div class="col-12 text-center py-5">
-          <div class="spinner-border text-success" role="status" style="width:2.5rem;height:2.5rem;">
-            <span class="visually-hidden">Đang tải...</span>
-          </div>
-          <p class="dh-muted mt-3 mb-0">Đang phân tích và xếp hạng địa điểm...</p>
-        </div>`;
-    } else if (mode === "error") {
-      resultsGrid.innerHTML = `
-        <div class="col-12">
-          <div class="alert alert-danger d-flex align-items-center gap-2 mb-0" role="alert">
-            <span style="font-size:1.4rem;">⚠️</span>
-            <div id="travel-error-msg">Không thể kết nối backend. Vui lòng thử lại.</div>
-          </div>
-        </div>`;
+  function setViewState(mode) {
+    if (loadingEl) loadingEl.classList.toggle("d-none", mode !== "loading");
+    if (emptyEl) emptyEl.classList.toggle("d-none", mode !== "empty");
+    if (errorEl) errorEl.classList.toggle("d-none", mode !== "error");
+    if (gridEl) gridEl.classList.toggle("d-none", mode !== "success");
+    if (mode !== "success" && paginationEl) {
+      paginationEl.innerHTML = "";
+      paginationEl.classList.add("d-none");
     }
   }
 
-  // ── Build payload ──────────────────────────────────────────────────────────
-  function buildPayload() {
-    const payload = { limit: 20 };
-
-    if (state.budgetMax && state.budgetMax > 0) {
-      payload.budget_max = state.budgetMax;
-    }
-
-    const maxDur = DURATION_TO_HOURS[state.duration];
-    if (maxDur !== null && maxDur !== undefined) {
-      payload.max_duration = maxDur;
-    }
-
-    const regionVal = REGION_MAP[state.region];
-    if (regionVal) payload.region = regionVal;
-
-    const acts = PREF_MAP[state.preference] || [];
-    if (acts.length) payload.preferred_activities = acts;
-
-    return payload;
-  }
-
-  // ── Sort client-side (trên kết quả đã có từ API) ──────────────────────────
-  function sortItems(items) {
-    return [...items].sort((a, b) => {
-      if (state.sortBy === "cost-asc")    return a.estimated_cost - b.estimated_cost;
-      if (state.sortBy === "cost-desc")   return b.estimated_cost - a.estimated_cost;
-      if (state.sortBy === "rating-desc") return (b.rating ?? 0) - (a.rating ?? 0);
-      // wsm mặc định: theo rank từ backend
-      return a.rank - b.rank;
-    });
-  }
-
-  // ── Render cards ───────────────────────────────────────────────────────────
-  function renderCard(item, rank) {
-    const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
-    const rankText  = rank === 1 ? "🥇 #1 Top đề xuất" : rank === 2 ? "🥈 #2" : rank === 3 ? "🥉 #3" : `#${rank}`;
-
-    const imgSrc = item.image_url || "../assets/images/travel/halong.jpg";
-    const score  = typeof item.score === "number" ? item.score.toFixed(1) : (item.total_score ?? 0).toFixed(1);
-
-    // Lý do gợi ý
-    const reasonsHtml = (item.reasons || []).length
-      ? `<ul class="travel-reasons-list">
-           ${item.reasons.map(r => `<li>${esc(r)}</li>`).join("")}
-         </ul>`
-      : "";
-
-    // Điểm 3 tiêu chí
-    const cs = item.criteria_scores || {};
-    const cCost = cs.estimated_cost != null ? Math.round(cs.estimated_cost) : "–";
-    const cDur  = cs.estimated_duration != null ? Math.round(cs.estimated_duration) : "–";
-    const cAct  = cs.activities != null ? Math.round(cs.activities) : "–";
-
-    const highlights = (item.highlights || []).slice(0, 3)
-      .map(h => `<span class="travel-tag-pill">${esc(h)}</span>`).join("");
+  // ── Render Destination Cards ───────────────────────────────────────────────
+  function renderCard(item) {
+    const idVal = esc(item.id || item.destination_id);
+    const name = esc(item.name || "Điểm đến");
+    const province = esc(item.province_city || "");
+    const region = esc(item.region || "");
+    const costStr = fmtVnd(item.estimated_cost);
+    const duration = esc(String(item.estimated_duration ?? "0"));
+    const rating = item.rating != null ? Number(item.rating).toFixed(1) : "4.5";
+    const activity = esc(item.activity_type || "Trải nghiệm");
+    const imgSrc = esc(item.image_url || DEFAULT_IMAGE);
 
     return `
       <div class="col-12 col-md-6 col-xl-4">
-        <article class="travel-item-card" aria-label="${esc(item.name)}">
+        <article class="travel-item-card" aria-label="${name}">
           <div class="travel-card-media">
-            <img src="${esc(imgSrc)}" alt="${esc(item.name)}" class="travel-card-img" loading="lazy"
-                 onerror="this.src='../assets/images/travel/halong.jpg'">
-            <span class="travel-rank-pill ${rankClass}">${rankText}</span>
-            <span class="travel-floating-badge">★ ${score} WSM</span>
-            <span class="travel-region-pill">${esc(item.region)}</span>
+            <img src="${imgSrc}" alt="${name}" class="travel-card-img" loading="lazy">
+            <span class="travel-floating-badge">★ ${rating}</span>
+            <span class="travel-region-pill">${region}</span>
           </div>
 
           <div class="travel-card-body">
-            <h3 class="travel-card-title">${esc(item.name)}</h3>
+            <h3 class="travel-card-title">${name}</h3>
             <div class="travel-card-location">
-              <span>📍</span><span>${esc(item.province_city)}</span>
+              <span>${province}</span>
             </div>
 
-            <!-- Điểm 3 tiêu chí WSM -->
-            <div class="travel-criteria-scores">
-              <span class="travel-criteria-item" title="Điểm chi phí">💰 Giá: <strong>${cCost}</strong></span>
-              <span class="travel-criteria-item" title="Điểm thời lượng">⏱️ Thời lượng: <strong>${cDur}</strong></span>
-              <span class="travel-criteria-item" title="Điểm hoạt động">🎯 Trải nghiệm: <strong>${cAct}</strong></span>
-            </div>
-
-            <!-- Ngân sách & thời lượng -->
             <div class="travel-card-specs">
               <div>
-                <div class="travel-cost-lbl">Ngân sách ước tính</div>
-                <div class="travel-cost-val">${fmtVnd(item.estimated_cost)}</div>
+                <div class="travel-cost-lbl">Chi phí tham khảo</div>
+                <div class="travel-cost-val">${costStr}</div>
               </div>
               <div class="text-end">
                 <div class="travel-cost-lbl">Thời lượng</div>
-                <div class="travel-duration-val">⏱️ ${esc(String(item.estimated_duration))} giờ</div>
+                <div class="travel-duration-val">${duration} giờ</div>
               </div>
             </div>
 
-            <!-- Highlights -->
-            ${highlights ? `<div class="travel-tags-wrap">${highlights}</div>` : ""}
-
-            <!-- Lý do gợi ý -->
-            ${reasonsHtml
-              ? `<div class="travel-reasons">${reasonsHtml}</div>`
-              : ""}
-
-            <!-- Mô tả -->
-            ${item.description
-              ? `<p class="travel-card-desc">${esc(item.description)}</p>`
-              : ""}
-
             <div class="travel-card-footer">
-              <div class="travel-rating-box">
-                <span class="travel-rating-star">⭐</span>
-                <span>${item.rating != null ? Number(item.rating).toFixed(1) : "–"} / 5.0</span>
-              </div>
-              <span class="dh-label mb-0" style="font-size:11px;color:var(--dh-text-muted);">
-                Loại: ${esc(item.activity_type || "–")}
-              </span>
+              <span class="travel-activity-chip">${activity}</span>
+              <button
+                type="button"
+                class="dh-btn dh-btn-sm dh-btn-outline btn-travel-detail"
+                data-action="detail"
+                data-id="${idVal}"
+              >
+                Xem chi tiết
+              </button>
             </div>
           </div>
         </article>
       </div>`;
   }
 
-  function renderResults(items) {
-    if (!resultsGrid || !emptyState || !resultsCount) return;
+  function renderPagination(totalPages) {
+    if (!paginationEl) return;
 
-    if (!items || items.length === 0) {
-      resultsGrid.innerHTML = "";
-      emptyState.classList.remove("d-none");
-      resultsCount.textContent = "Không tìm thấy địa điểm nào phù hợp";
+    if (totalPages <= 1) {
+      paginationEl.innerHTML = "";
+      paginationEl.classList.add("d-none");
       return;
     }
 
-    emptyState.classList.add("d-none");
-    resultsCount.textContent = `Tìm thấy ${items.length} địa điểm gợi ý (đã xếp hạng WSM)`;
-    resultsGrid.innerHTML = items.map((item, i) => renderCard(item, i + 1)).join("");
+    paginationEl.innerHTML = buildPaginationHtml(
+      currentPage,
+      totalPages,
+      "travel-page-btn",
+    );
+    paginationEl.classList.remove("d-none");
   }
 
-  // ── Gọi API ────────────────────────────────────────────────────────────────
-  async function fetchRecommend(options = {}) {
-    const saveHistory = options.saveHistory === true;
-    setLoading(true);
-    showState("loading");
-    if (resultsCount) resultsCount.textContent = "Đang tải...";
+  function renderPage(page) {
+    if (!filteredPlaces.length) {
+      setViewState("empty");
+      if (countEl) countEl.textContent = "Không tìm thấy điểm đến phù hợp";
+      return;
+    }
+
+    setViewState("success");
+
+    const totalPages = Math.ceil(filteredPlaces.length / ITEMS_PER_PAGE);
+    currentPage = Math.min(Math.max(1, page), totalPages);
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, filteredPlaces.length);
+
+    if (gridEl) {
+      gridEl.innerHTML = filteredPlaces
+        .slice(startIndex, endIndex)
+        .map(renderCard)
+        .join("");
+    }
+    if (countEl) {
+      const suffix =
+        filteredPlaces.length !== allPlaces.length
+          ? ` (lọc từ ${allPlaces.length})`
+          : "";
+      countEl.textContent =
+        totalPages > 1
+          ? `Hiển thị ${startIndex + 1}–${endIndex} / ${filteredPlaces.length} điểm đến${suffix} (Trang ${currentPage}/${totalPages})`
+          : `Hiển thị ${filteredPlaces.length} điểm đến du lịch${suffix}`;
+    }
+
+    renderPagination(totalPages);
+  }
+
+  // ── Lọc và Sắp xếp danh sách ──────────────────────────────────────────────
+  function applyFilterAndSort(page = 1) {
+    let list = [...allPlaces];
+
+    if (filterState.region && filterState.region !== "all") {
+      const regLower = filterState.region.toLowerCase();
+      list = list.filter((p) =>
+        String(p.region || "").toLowerCase().includes(regLower),
+      );
+    }
+
+    if (filterState.keyword) {
+      const kw = filterState.keyword.toLowerCase();
+      list = list.filter((p) => {
+        const hl = Array.isArray(p.highlights)
+          ? p.highlights.join(" ")
+          : String(p.highlights || "");
+        const haystack = [
+          p.name,
+          p.province_city,
+          p.region,
+          p.activity_type,
+          p.description,
+          hl,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(kw);
+      });
+    }
+
+    if (filterState.sortBy === "cost-asc") {
+      list.sort((a, b) => (a.estimated_cost ?? 0) - (b.estimated_cost ?? 0));
+    } else if (filterState.sortBy === "cost-desc") {
+      list.sort((a, b) => (b.estimated_cost ?? 0) - (a.estimated_cost ?? 0));
+    } else if (filterState.sortBy === "rating-desc") {
+      list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    } else if (filterState.sortBy === "duration-asc") {
+      list.sort((a, b) => (a.estimated_duration ?? 0) - (b.estimated_duration ?? 0));
+    }
+
+    filteredPlaces = list;
+    renderPage(page);
+  }
+
+  // ── Xem chi tiết Modal ─────────────────────────────────────────────────────
+  function openDetailModal(id) {
+    if (!modalEl) return;
+    const item = allPlaces.find(
+      (p) => String(p.id) === String(id) || String(p.destination_id) === String(id),
+    );
+    if (!item) return;
+
+    const regEl = document.getElementById("detailTravelRegion");
+    const priceEl = document.getElementById("detailTravelPrice");
+    const durEl = document.getElementById("detailTravelDuration");
+    const titleEl = document.getElementById("detailTravelTitle");
+    const locEl = document.getElementById("detailTravelLocation");
+    const actEl = document.getElementById("detailTravelActivity");
+    const descEl = document.getElementById("detailTravelDesc");
+    const hlListEl = document.getElementById("detailHighlightsList");
+    const ratingEl = document.getElementById("detailTravelRating");
+
+    if (detailImgEl) {
+      delete detailImgEl.dataset.fallbackApplied;
+      detailImgEl.src = DEFAULT_IMAGE;
+      detailImgEl.alt = item.name || "Chi tiết điểm đến";
+      if (item.image_url) detailImgEl.src = item.image_url;
+    }
+    if (regEl) regEl.textContent = item.region || "Điểm đến";
+    if (priceEl) priceEl.textContent = fmtVnd(item.estimated_cost);
+    if (durEl) durEl.textContent = `Thời lượng: ${item.estimated_duration ?? 0} giờ`;
+    if (titleEl) titleEl.textContent = item.name || "";
+    if (locEl) locEl.textContent = item.province_city || "";
+    if (actEl) actEl.textContent = item.activity_type || "Trải nghiệm";
+    if (descEl) {
+      descEl.textContent =
+        item.description || "Chưa có mô tả chi tiết cho điểm đến này.";
+    }
+    if (ratingEl) {
+      ratingEl.textContent =
+        item.rating != null ? Number(item.rating).toFixed(1) : "4.5";
+    }
+
+    const rawHl = Array.isArray(item.highlights)
+      ? item.highlights
+      : typeof item.highlights === "string"
+        ? item.highlights.split(",")
+        : [];
+    if (hlListEl) {
+      hlListEl.innerHTML = rawHl.length
+        ? rawHl
+            .map((h) => `<span class="travel-tag-pill">${esc(String(h).trim())}</span>`)
+            .join("")
+        : `<span class="dh-muted dh-small">Đang cập nhật hoạt động nổi bật</span>`;
+    }
+
+    if (modalCardEl) modalCardEl.scrollTop = 0;
+    modalEl.classList.add("active");
+    modalEl.setAttribute("aria-hidden", "false");
+  }
+
+  function closeDetailModal() {
+    if (!modalEl) return;
+    modalEl.classList.remove("active");
+    modalEl.setAttribute("aria-hidden", "true");
+  }
+
+  // ── Tải danh sách điểm đến từ API ─────────────────────────────────────────
+  async function loadTravelCatalog() {
+    setViewState("loading");
+    if (countEl) countEl.textContent = "Đang tải danh sách điểm đến...";
 
     try {
-      const payload  = buildPayload();
-      const response = await api.post("/api/v1/travel/recommend", payload, {
-        authMode: saveHistory ? "optional" : "none",
-      });
-
-      state.lastItems = (response.data && response.data.items) ? response.data.items : [];
-      const sorted = sortItems(state.lastItems);
-      renderResults(sorted);
-
-      // Thông báo kết quả
-      const msg = response.message || "";
-      if (state.lastItems.length === 0 && typeof showToast === "function") {
-        showToast(msg || "Không có địa điểm phù hợp. Hãy nới điều kiện.", "warning");
-      } else if (typeof showToast === "function") {
-        showToast(msg || `Đề xuất ${state.lastItems.length} địa điểm phù hợp.`, "success");
+      let data = null;
+      try {
+        const res = await api.get("/api/v1/travel");
+        data = res && res.data ? res.data : res;
+      } catch (err) {
+        const resRec = await api.post("/api/v1/travel/recommend", { limit: 50 });
+        const d = resRec && resRec.data ? resRec.data : resRec;
+        data = d && Array.isArray(d.items) ? d.items : [];
       }
+
+      allPlaces = Array.isArray(data) ? data : [];
+      applyFilterAndSort(1);
     } catch (err) {
-      showState("error");
-      const errEl = document.getElementById("travel-error-msg");
-      if (errEl) errEl.textContent = err.message || "Lỗi không xác định.";
-      if (resultsCount) resultsCount.textContent = "Có lỗi xảy ra";
-      if (typeof showToast === "function") {
-        showToast(err.message || "Không thể kết nối backend.", "error");
+      setViewState("error");
+      if (errorMessageEl) {
+        errorMessageEl.textContent =
+          err.message || "Không thể kết nối máy chủ. Vui lòng thử lại.";
       }
-    } finally {
-      setLoading(false);
+      if (countEl) countEl.textContent = "Lỗi tải dữ liệu";
     }
   }
 
-  // ── Reset ──────────────────────────────────────────────────────────────────
-  function resetAll() {
-    state.region     = "all";
-    state.budgetMax  = null;
-    state.duration   = "all";
-    state.preference = "all";
-    state.sortBy     = "wsm";
-    state.lastItems  = [];
-
-    if (maxBudgetInput)   maxBudgetInput.value   = "";
-    if (durationSelect)   durationSelect.value   = "all";
-    if (preferenceSelect) preferenceSelect.value = "all";
-    if (sortSelect)       sortSelect.value       = "wsm";
-
-    regionChips.forEach(c => c.classList.toggle("active", c.dataset.region === "all"));
-    budgetChips.forEach(c => c.classList.toggle("active", c.dataset.budget === "all"));
-
-    fetchRecommend();
-    if (typeof showToast === "function") showToast("Đã đặt lại bộ lọc", "success");
-  }
-
-  // ── Events ─────────────────────────────────────────────────────────────────
+  // ── Đăng ký sự kiện ────────────────────────────────────────────────────────
   function initEvents() {
-    // Chip ngân sách nhanh
-    budgetChips.forEach(chip => {
+    if (topbarSearchInput) {
+      topbarSearchInput.addEventListener("input", (e) => {
+        filterState.keyword = e.target.value.trim();
+        applyFilterAndSort(1);
+      });
+    }
+
+    regionChips.forEach((chip) => {
       chip.addEventListener("click", () => {
-        budgetChips.forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        const val = chip.dataset.budget;
-        state.budgetMax = (val && val !== "all") ? Number(val) : null;
-        if (maxBudgetInput) maxBudgetInput.value = "";
-        fetchRecommend();
+        regionChips.forEach((c) => {
+          const active = c === chip;
+          c.classList.toggle("active", active);
+          c.setAttribute("aria-pressed", String(active));
+        });
+        filterState.region = chip.dataset.region || "all";
+        applyFilterAndSort(1);
       });
     });
 
-    // Input ngân sách tay
-    if (maxBudgetInput) {
-      maxBudgetInput.addEventListener("input", e => {
-        const val = e.target.value.trim();
-        state.budgetMax = val ? Number(val) : null;
-        budgetChips.forEach(c => c.classList.toggle("active", !val && c.dataset.budget === "all"));
-      });
-      maxBudgetInput.addEventListener("change", () => fetchRecommend());
-    }
-
-    // Chip vùng miền
-    regionChips.forEach(chip => {
-      chip.addEventListener("click", () => {
-        regionChips.forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        state.region = chip.dataset.region;
-        fetchRecommend();
-      });
-    });
-
-    // Select thời lượng
-    if (durationSelect) {
-      durationSelect.addEventListener("change", e => {
-        state.duration = e.target.value;
-        fetchRecommend();
-      });
-    }
-
-    // Select sở thích
-    if (preferenceSelect) {
-      preferenceSelect.addEventListener("change", e => {
-        state.preference = e.target.value;
-        fetchRecommend();
-      });
-    }
-
-    // Select sắp xếp – sort client-side, không gọi lại API
     if (sortSelect) {
-      sortSelect.addEventListener("change", e => {
-        state.sortBy = e.target.value;
-        renderResults(sortItems(state.lastItems));
+      sortSelect.addEventListener("change", (e) => {
+        filterState.sortBy = e.target.value;
+        applyFilterAndSort(1);
       });
     }
 
-    // Nút tìm kiếm
-    if (btnSearch) {
-      btnSearch.addEventListener("click", () => fetchRecommend({ saveHistory: true }));
+    if (paginationEl) {
+      paginationEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-page]");
+        if (!btn || btn.disabled) return;
+        const targetPage = Number(btn.dataset.page);
+        if (Number.isInteger(targetPage) && targetPage !== currentPage) {
+          renderPage(targetPage);
+          (gridEl.closest(".travel-results-section") || gridEl).scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
+      });
     }
 
-    // Nút đặt lại
-    if (btnReset) btnReset.addEventListener("click", resetAll);
-    if (btnEmptyReset) btnEmptyReset.addEventListener("click", resetAll);
+    if (btnEmptyResetEl) {
+      btnEmptyResetEl.addEventListener("click", () => {
+        filterState = { keyword: "", region: "all", sortBy: "default" };
+        if (topbarSearchInput) topbarSearchInput.value = "";
+        if (sortSelect) sortSelect.value = "default";
+        regionChips.forEach((c) => {
+          const active = c.dataset.region === "all";
+          c.classList.toggle("active", active);
+          c.setAttribute("aria-pressed", String(active));
+        });
+        applyFilterAndSort(1);
+      });
+    }
+
+    if (btnRetryEl) {
+      btnRetryEl.addEventListener("click", loadTravelCatalog);
+    }
+
+    if (detailImgEl) {
+      detailImgEl.addEventListener("error", () => applyImageFallback(detailImgEl));
+    }
+
+    if (gridEl) {
+      gridEl.addEventListener("click", (e) => {
+        const btn = e.target.closest('[data-action="detail"]');
+        if (btn) {
+          e.preventDefault();
+          const id = btn.dataset.id;
+          if (id) openDetailModal(id);
+        }
+      });
+      gridEl.addEventListener("error", (e) => applyImageFallback(e.target), true);
+    }
+
+    if (btnCloseModal) {
+      btnCloseModal.addEventListener("click", closeDetailModal);
+    }
+
+    if (modalEl) {
+      modalEl.addEventListener("click", (e) => {
+        if (e.target === modalEl) closeDetailModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalEl.classList.contains("active")) {
+          closeDetailModal();
+        }
+      });
+    }
 
     // Sidebar mobile
-    const sidebarEl      = document.querySelector(".dh-sidebar");
-    const sidebarToggle  = document.querySelector("[data-sidebar-toggle]");
+    const sidebarEl = document.querySelector(".dh-sidebar");
+    const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
     if (sidebarToggle && sidebarEl) {
       sidebarToggle.addEventListener("click", () => {
         const open = sidebarEl.classList.toggle("is-open");
         sidebarToggle.setAttribute("aria-expanded", String(open));
       });
-      document.addEventListener("click", e => {
+      document.addEventListener("click", (e) => {
         if (e.target.closest(".dh-sidebar, [data-sidebar-toggle]")) return;
         sidebarEl.classList.remove("is-open");
         sidebarToggle.setAttribute("aria-expanded", "false");
@@ -379,21 +427,8 @@
     }
   }
 
-  // ── CSS cho lý do gợi ý (thêm inline nếu travel.css chưa có) ─────────────
-  const style = document.createElement("style");
-  style.textContent = `
-    .travel-reasons { margin: 6px 0 4px; }
-    .travel-reasons-list {
-      margin: 0; padding-left: 16px;
-      font-size: 12px; color: var(--dh-text-muted);
-    }
-    .travel-reasons-list li { margin-bottom: 2px; }
-  `;
-  document.head.appendChild(style);
-
-  // ── Init ───────────────────────────────────────────────────────────────────
   document.addEventListener("DOMContentLoaded", () => {
     initEvents();
-    fetchRecommend(); // load ngay khi mở trang
+    loadTravelCatalog();
   });
 })();

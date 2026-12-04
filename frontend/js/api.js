@@ -39,6 +39,9 @@ let redirectingToLogin = false;
 // Thư mục gốc frontend (chứa index.html), ví dụ "/frontend/".
 function frontendRootDir() {
   const path = window.location.pathname;
+  // Trang trong frontend/admin/pages/ -> gốc vẫn là frontend/ (không phải frontend/admin/).
+  const adminIdx = path.indexOf("/admin/pages/");
+  if (adminIdx !== -1) return path.slice(0, adminIdx + 1);
   const idx = path.indexOf("/pages/");
   if (idx !== -1) return path.slice(0, idx + 1);
   return path.slice(0, path.lastIndexOf("/") + 1);
@@ -139,6 +142,12 @@ function showErrorToast(message) {
   if (typeof showToast === "function") showToast(message, "error");
 }
 
+// Link tới trang đăng nhập, kèm trang đang xem để quay lại sau khi đăng nhập.
+function loginUrl() {
+  const back = pathFromFrontendRoot() + window.location.search;
+  return appUrl(LOGIN_PAGE) + "?redirect=" + encodeURIComponent(back);
+}
+
 // Đưa người dùng về trang đăng nhập, nhớ lại trang đang xem để quay lại sau khi
 // đăng nhập. Không chuyển hướng nếu đang ở trang đăng nhập (tránh vòng lặp).
 function redirectToLogin(message) {
@@ -149,8 +158,7 @@ function redirectToLogin(message) {
   if (message) showErrorToast(message);
 
   // Lưu trang đang xem (tính từ thư mục gốc frontend) để quay lại sau khi đăng nhập.
-  const back = pathFromFrontendRoot() + window.location.search;
-  const target = appUrl(LOGIN_PAGE) + "?redirect=" + encodeURIComponent(back);
+  const target = loginUrl();
 
   // Chờ một chút để người dùng kịp đọc thông báo trước khi rời trang.
   setTimeout(function () {
@@ -284,5 +292,7 @@ const api = {
   delete: (path, options) => request("delete", path, undefined, undefined, options),
   session,
   appUrl,
+  pathFromFrontendRoot,
+  loginUrl,
   redirectToLogin,
 };

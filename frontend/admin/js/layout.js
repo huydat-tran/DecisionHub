@@ -100,8 +100,13 @@ function bindAdminLayout() {
         cancelText: "Hủy",
       });
       if (!confirmed) return;
+      // Xoá token đăng nhập (dùng chung cơ chế của frontend/js/api.js) rồi về trang đăng nhập.
+      if (typeof api !== "undefined" && api.session) api.session.clear();
       admToast("Đã đăng xuất khỏi giao diện quản trị.", "success");
       setOpen(false);
+      if (typeof api !== "undefined" && api.appUrl) {
+        window.location.href = api.appUrl("pages/signup.html");
+      }
     });
   }
 }

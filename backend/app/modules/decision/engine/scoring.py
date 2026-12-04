@@ -1,9 +1,10 @@
 """Chuẩn hóa và chấm điểm tiêu chí (Bước 3 - Criteria Scoring) cho Decision Engine.
 
 Module chạy thuần Python trên danh sách ứng viên đã qua bước lọc điều kiện bắt buộc,
-không truy vấn database. Hỗ trợ chuẩn hóa Min-Max về thang [0.0, 100.0] cho cả
-chiều benefit (max) và cost (min), xử lý trường hợp biên min == max và giữ nguyên
-trạng thái thiếu cho dữ liệu bị thiếu (không tự suy diễn điểm).
+không truy vấn database. Hỗ trợ chuẩn hóa Min-Max về thang [0.0, 100.0] cho chiều
+benefit (max) và chuẩn hóa tỷ lệ nghịch `100 * (min_val / value)` cho chiều cost (min),
+xử lý trường hợp biên min == max và giữ nguyên trạng thái thiếu cho dữ liệu bị thiếu
+(không tự suy diễn điểm).
 
 Ứng viên được chuẩn hóa về dict phẳng trước khi chấm điểm, để Ranking đọc được
 `id`/`name`/`price`... ở cấp ngoài cùng (xem `_to_candidate_dict`).
@@ -13,9 +14,11 @@ Tiêu chí `preference` được chấm riêng theo cơ chế khớp tag (không
 thang điểm của các tiêu chí khác trước khi đưa vào WSM.
 """
 
-from collections.abc import Iterable, Sequence
-from decimal import Decimal
+import json
 import math
+from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
+from decimal import Decimal
 from typing import Any
 
 from app.modules.decision.criterion_fields import resolve_criterion_field
@@ -136,12 +139,20 @@ def normalize_benefit(value: float, min_val: float, max_val: float) -> float:
 
 
 def normalize_cost(value: float, min_val: float, max_val: float) -> float:
-    """Chuẩn hóa tiêu chí cost (càng nhỏ càng tốt) về thang [0.0, 100.0]."""
+    """Chuẩn hóa tiêu chí cost (càng nhỏ càng tốt) theo tỷ lệ nghịch về thang [0.0, 100.0].
+
+    Công thức: `100.0 * (min_val / value)` khi `min_val > 0` và `value > 0`.
+    - Khi tất cả giá trị bằng nhau (`min_val == max_val`): trả về `EQUAL_RANGE_SCORE` (100.0).
+    - Khi gặp giá trị `<= 0` (`min_val <= 0` hoặc `value <= 0`): fallback an toàn về Min-Max
+      để tránh `ZeroDivisionError` hoặc tỷ lệ âm.
+    """
     if min_val > max_val:
         raise ValueError(f"min_val ({min_val}) không thể lớn hơn max_val ({max_val})")
     if min_val == max_val:
         return EQUAL_RANGE_SCORE
-    return _clamp_score(100.0 * (max_val - value) / (max_val - min_val))
+    if value <= 0 or min_val <= 0:
+        return _clamp_score(100.0 * (max_val - value) / (max_val - min_val))
+    return _clamp_score(100.0 * (min_val / value))
 
 
 def normalize_value(
@@ -187,14 +198,28 @@ def score_criterion(values: Sequence[Any], direction: str) -> list[float | None]
 def _normalize_tags(raw: Any) -> set[str]:
     """Chuẩn hóa danh sách tag thành set chữ thường, đã bỏ khoảng trắng và rỗng.
 
-    Hỗ trợ list/tuple/set các chuỗi và chuỗi phân tách bằng dấu phẩy (dạng cột
-    JSON lưu "spicy,vegan"). Kiểu dữ liệu khác được coi là không có tag.
+    Hỗ trợ list/tuple/set các chuỗi, chuỗi JSON (ví dụ '["cay", "chua"]')
+    và chuỗi phân tách bằng dấu phẩy (dạng "cay, chua"). Kiểu dữ liệu khác
+    được coi là không có tag.
     """
     if raw is None:
         return set()
     if isinstance(raw, str):
-        items: list[Any] = raw.split(",")
-    elif isinstance(raw, (list, tuple, set, frozenset)):
+        stripped = raw.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            try:
+                parsed = json.loads(stripped)
+                if isinstance(parsed, (list, tuple, set, frozenset)):
+                    items: list[Any] = list(parsed)
+                else:
+                    items = [parsed]
+            except (json.JSONDecodeError, TypeError, ValueError):
+                items = stripped.split(",")
+        else:
+            items = stripped.split(",")
+    elif isinstance(raw, (Sequence, AbstractSet)) and not isinstance(
+        raw, (bytes, bytearray, Mapping)
+    ):
         items = list(raw)
     else:
         return set()
@@ -203,22 +228,30 @@ def _normalize_tags(raw: Any) -> set[str]:
     for item in items:
         if item is None:
             continue
-        cleaned = str(item).strip().lower()
+        cleaned = " ".join(str(item).split()).lower()
         if cleaned:
             tags.add(cleaned)
     return tags
 
 
 def score_preference(candidate_tags: Any, user_preferences: Any) -> float:
-    """Tính điểm phù hợp sở thích của một ứng viên trong khoảng [0, 1].
+    """Tính điểm phù hợp sở thích/khẩu vị của một ứng viên trong khoảng [0, 1].
 
-    Công thức: `số sở thích khớp / tổng số sở thích người dùng cung cấp`.
+    Công thức:
+    Điểm khẩu vị = (Số khẩu vị trùng khớp / Tổng số khẩu vị người dùng chọn) × 100
+    - Trả về tỷ lệ [0.0, 1.0], sau đó nhân 100.0 để quy đổi về thang [0.0, 100.0].
 
+    Ví dụ: Người dùng chọn Cay và Chua:
+    - Món có cả Cay và Chua: 1.0 (100 điểm).
+    - Món chỉ có Cay hoặc Chua: 0.5 (50 điểm).
+    - Món không có khẩu vị nào trùng khớp: 0.0 (0 điểm).
+
+    Quy tắc xử lý:
     - So sánh tag không phân biệt hoa/thường và bỏ khoảng trắng thừa.
     - Tag trùng lặp chỉ được tính một lần; khớp theo đúng phần tử (không so
       khớp substring để tránh nhầm các tag khác nhau).
-    - Ứng viên không có tag → 0.0 (vẫn còn sở thích để đối chiếu).
-    - Người dùng không nêu sở thích → điểm trung tính NEUTRAL_PREFERENCE_SCORE,
+    - Ứng viên không có tag hoặc không có tag nào khớp → 0.0.
+    - Người dùng không nêu sở thích → điểm trung tính NEUTRAL_PREFERENCE_SCORE (0.5 tương đương 50 điểm),
       không ưu tiên ứng viên nào và không làm sai lệch thứ hạng.
     """
     user_tags = _normalize_tags(user_preferences)
@@ -230,7 +263,7 @@ def score_preference(candidate_tags: Any, user_preferences: Any) -> float:
         return 0.0
 
     matched = len(user_tags & food_tags)
-    return matched / len(user_tags)
+    return max(0.0, min(1.0, matched / len(user_tags)))
 
 
 def score_candidates(

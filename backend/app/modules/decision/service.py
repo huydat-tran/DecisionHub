@@ -26,7 +26,11 @@ from app.modules.decision.decision_response import (
     ScoringWeights,
 )
 from app.modules.decision.engine.filters import filter_and_explain_candidates
-from app.modules.decision.engine.pipeline import MAX_EXCLUDED_DETAIL, evaluate_decision
+from app.modules.decision.engine.pipeline import (
+    MAX_EXCLUDED_DETAIL,
+    coordinate_hybrid_decision,
+    evaluate_decision,
+)
 from app.modules.decision.hard_constraint_fields import (
     get_default_operators,
     get_request_field_mapping,
@@ -54,7 +58,7 @@ from app.modules.decision.schema import (
     DecisionHistoryListResponse,
     DecisionRecommendRequest,
 )
-from app.modules.travel.adapter import (
+from app.modules.decision.engine.query_filter.adapters.travel_adapter import (
     adapt_travel_candidates,
     adapt_travel_criteria,
 )
@@ -226,7 +230,21 @@ def _normalize_food_tags(raw: Any) -> list[str]:
     if isinstance(raw, list):
         return [str(t).strip() for t in raw if t is not None and str(t).strip()]
     if isinstance(raw, str):
-        return [t.strip() for t in raw.split(",") if t.strip()]
+        stripped = raw.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            try:
+                import json
+
+                parsed = json.loads(stripped)
+                if isinstance(parsed, list):
+                    return [
+                        str(t).strip()
+                        for t in parsed
+                        if t is not None and str(t).strip()
+                    ]
+            except (json.JSONDecodeError, TypeError, ValueError):
+                logger.debug("Không thể parse JSON tags, fallback sang split dấu phẩy")
+        return [t.strip() for t in stripped.split(",") if t.strip()]
     if isinstance(raw, (tuple, set, frozenset)):
         return [str(t).strip() for t in raw if t is not None and str(t).strip()]
     return []
@@ -488,45 +506,17 @@ def recommend_food_decisions(
                 _food_to_candidate_dict(f) for f in sql_excluded_sample
             ]
 
-            if not remaining_constraints and sql_matched_dicts:
-                # Toàn bộ điều kiện bắt buộc đã được lọc ở database: chỉ chấm điểm tập hợp lệ.
-                eval_result = evaluate_decision(
-                    candidates=sql_matched_dicts,
-                    criteria=criteria,
-                    domain="food",
-                    constraints=None,
-                    user_preferences=payload.preferred_tags,
-                    limit=payload.limit,
-                )
-                if excluded_sample_dicts:
-                    _, sql_excluded_details = filter_and_explain_candidates(
-                        excluded_sample_dicts,
-                        constraints,
-                        domain="food",
-                    )
-                    excluded_detail = sql_excluded_details[:MAX_EXCLUDED_DETAIL]
-                    eval_result["excluded_candidates"] = excluded_detail
-                    eval_result["excluded_returned_count"] = len(excluded_detail)
-                eval_result["total_excluded"] = sql_excluded_count
-            else:
-                combined_dicts = sorted(
-                    sql_matched_dicts + excluded_sample_dicts,
-                    key=lambda c: c.get("id") or 0,
-                )
-                omitted_excluded_count = max(
-                    0, sql_excluded_count - len(excluded_sample_dicts)
-                )
-                eval_result = evaluate_decision(
-                    candidates=combined_dicts,
-                    criteria=criteria,
-                    domain="food",
-                    constraints=constraints,
-                    user_preferences=payload.preferred_tags,
-                    limit=payload.limit,
-                )
-                eval_result["total_excluded"] = (
-                    int(eval_result.get("total_excluded", 0)) + omitted_excluded_count
-                )
+            eval_result = coordinate_hybrid_decision(
+                sql_matched_candidates=sql_matched_dicts,
+                sql_excluded_sample=excluded_sample_dicts,
+                sql_excluded_count=sql_excluded_count,
+                remaining_constraints=remaining_constraints,
+                all_constraints=constraints,
+                criteria=criteria,
+                domain="food",
+                user_preferences=payload.preferred_tags,
+                limit=payload.limit,
+            )
     except ValueError as val_err:
         logger.error(
             "Lỗi tham số/trọng số khi thực thi Decision Engine evaluate_decision: %s",
@@ -763,6 +753,11 @@ def evaluate_travel_recommendation(
         if payload.budget_max is not None and cost > payload.budget_max:
             reasons.append(
                 f"Chi phí {_format_vnd(cost)} vượt quá ngân sách tối đa {_format_vnd(payload.budget_max)}."
+            )
+        min_dur = getattr(payload, "min_duration", None)
+        if min_dur is not None and duration < min_dur:
+            reasons.append(
+                f"Thời lượng {duration:.1f}h ngắn hơn thời lượng tối thiểu {min_dur:.1f}h."
             )
         if payload.max_duration is not None and duration > payload.max_duration:
             reasons.append(

@@ -5,48 +5,98 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DecisionHub – Hệ Thống Hỗ Trợ Ra Quyết Định</title>
   <link rel="icon" href="assets/images/logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/overview.css">
 </head>
-<body>
+<body class="overview-page">
 <div class="dh-app">
   <!-- Shared sidebar mẫu -->
   <aside class="dh-sidebar">
     <a class="dh-brand" href="#overview">
-      <span class="dh-brand-mark">D</span>
-      <span class="dh-brand-name">DecisionHub</span>
+      <span class="dh-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+          <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+        </svg>
+      </span>
+      <span class="dh-brand-text">
+        <span class="dh-brand-name">DecisionHub</span>
+        <span class="dh-brand-tagline">Decision Workspace</span>
+      </span>
     </a>
-    <div class="dh-nav-label">Workspace</div>
+
+    <div class="dh-nav-label">Khám phá</div>
     <nav class="dh-nav" aria-label="Điều hướng chính">
-      <a class="dh-nav-link active" href="demo-design-system.html" aria-current="page">
-        <span class="dh-nav-icon">⌂</span> Tổng quan
+      <a class="dh-nav-link active" href="dashboard.html" aria-current="page">
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+          </svg>
+        </span>
+        Tổng quan
       </a>
       <a class="dh-nav-link" href="pages/food.html">
-        <span class="dh-nav-icon">✦</span> Khám phá món ăn
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11h16" />
+            <path d="M5 11a7 7 0 0 0 14 0" />
+            <path d="M8 18h8" />
+            <path d="M12 4v3M8.5 5.5l1 2M15.5 5.5l-1 2" />
+          </svg>
+        </span>
+        Khám phá món ăn
       </a>
       <a class="dh-nav-link" href="pages/travel.html">
-        <span class="dh-nav-icon">⌖</span> Khám phá du lịch
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="10" r="3" />
+            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+          </svg>
+        </span>
+        Khám phá du lịch
       </a>
+    </nav>
+
+    <div class="dh-nav-label">Đề xuất thông minh</div>
+    <nav class="dh-nav" aria-label="Công cụ đề xuất">
       <a class="dh-nav-link" href="pages/food-results.html">
-        <span class="dh-nav-icon">☰</span> Đề xuất món ăn
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l2.1 5.3L19.5 10l-5.4 1.7L12 17l-2.1-5.3L4.5 10l5.4-1.7L12 3z" />
+            <path d="M18.5 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+          </svg>
+        </span>
+        Đề xuất món ăn
       </a>
       <a class="dh-nav-link" href="pages/travel-results.html">
-        <span class="dh-nav-icon">✈</span> Đề xuất du lịch
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+          </svg>
+        </span>
+        Đề xuất du lịch
       </a>
       <a class="dh-nav-link" href="pages/history.html">
-        <span class="dh-nav-icon">◷</span> Lịch sử
+        <span class="dh-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+        </span>
+        Lịch sử
       </a>
     </nav>
-    <div class="dh-nav-label">Tài liệu</div>
-    <nav class="dh-nav">
-      <a class="dh-nav-link" href="docs/UI-GUIDELINES.md" target="_blank">
-        <span class="dh-nav-icon">📘</span> UI Guidelines
-      </a>
-    </nav>
+
     <div class="dh-sidebar-bottom">
-      <div class="px-2 text-muted" style="font-size:12px;">DecisionHub v1.1 MVP</div>
+      <div class="dh-sidebar-version">
+        <span class="dh-sidebar-version-dot" aria-hidden="true"></span>
+        <span>DecisionHub v1.1 · MVP</span>
+      </div>
     </div>
   </aside>
 
@@ -77,134 +127,132 @@
            1. PHẦN TỔNG QUAN (OVERVIEW)
            ======================================================== -->
       <section id="view-overview" class="dh-page-section">
-        <div class="dh-page-heading">
-          <div>
-            <p class="dh-eyebrow">Design System · Green Modern SaaS</p>
-            <h1 class="dh-page-title">Tổng quan hệ thống DecisionHub</h1>
-            <p class="dh-page-description">Hệ thống hỗ trợ ra quyết định ăn uống (Food) và du lịch (Travel) với mô hình chấm điểm WSM theo DecisionHub.md.</p>
-          </div>
-          <div class="d-flex gap-2">
-            <a href="pages/food.html" class="dh-btn dh-btn-primary">Khám phá Food ngay →</a>
-          </div>
-        </div>
+        <div class="ov-stack">
 
-        <!-- Thống kê mẫu -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-md-4">
-            <section class="dh-card">
-              <div class="dh-card-body">
-                <p class="dh-muted mb-2">Tổng đề xuất</p>
-                <div class="d-flex align-items-end justify-content-between">
-                  <strong style="font-size:28px">24</strong>
-                  <span class="dh-status dh-status-success">+12% tháng này</span>
-                </div>
-              </div>
-            </section>
-          </div>
-          <div class="col-12 col-md-4">
-            <section class="dh-card">
-              <div class="dh-card-body">
-                <p class="dh-muted mb-2">Lựa chọn đã lưu</p>
-                <strong style="font-size:28px">08</strong>
-              </div>
-            </section>
-          </div>
-          <div class="col-12 col-md-4">
-            <section class="dh-card">
-              <div class="dh-card-body">
-                <p class="dh-muted mb-2">Món ăn gợi ý</p>
-                <strong style="font-size:28px">15</strong>
-              </div>
-            </section>
-          </div>
-        </div>
-
-        <!-- Điều hướng nhanh 2 phân hệ -->
-        <h2 class="dh-section-title mb-3">Phân hệ điều hướng chính</h2>
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-md-6">
-            <div class="dh-card h-100 d-flex flex-column" style="border-top: 4px solid var(--dh-primary);">
-              <div class="dh-card-body d-flex flex-column flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <span style="font-size:28px;">🍲</span>
-                  <span class="dh-status dh-status-success">P0 · Bắt buộc</span>
-                </div>
-                <h3 class="dh-section-title" style="font-size:16px;">WhatShouldIEat (Khám phá & Đề xuất món ăn)</h3>
-                <p class="dh-muted mb-3 flex-grow-1" style="font-size:13px;">
-                  Tìm kiếm món ăn và gợi ý thông minh dựa trên ngân sách, bữa ăn, thời gian chuẩn bị và nguyên liệu cần tránh với mô hình WSM.
-                </p>
-                <div class="d-flex gap-2 flex-wrap">
-                  <a href="pages/food.html" class="dh-btn dh-btn-primary dh-btn-sm">Khám phá món ăn →</a>
-                  <a href="pages/food-results.html" class="dh-btn dh-btn-outline dh-btn-sm">Xem trang Đề xuất món ăn (WSM) →</a>
-                </div>
-              </div>
+          <!-- Section 1: Hero / Product Introduction -->
+          <section class="ov-hero" aria-labelledby="ov-hero-heading">
+            <div class="ov-hero-inner">
+              <p class="ov-eyebrow">DECISION WORKSPACE</p>
+              <h1 id="ov-hero-heading" class="ov-hero-title">Ra quyết định thông minh hơn cùng DecisionHub.</h1>
+              <p class="ov-hero-desc">
+                Một nền tảng hỗ trợ bạn khám phá, đánh giá và lựa chọn giải pháp phù hợp trong ăn uống và du lịch thông qua mô hình chấm điểm WSM.
+              </p>
             </div>
-          </div>
-          <div class="col-12 col-md-6">
-            <div class="dh-card h-100 d-flex flex-column" style="border-top: 4px solid var(--dh-info);">
-              <div class="dh-card-body d-flex flex-column flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <span style="font-size:28px;">✈️</span>
-                  <span class="dh-status dh-status-info">P1 · Cơ bản</span>
-                </div>
-                <h3 class="dh-section-title" style="font-size:16px;">WhereShouldITravel (Khám phá du lịch)</h3>
-                <p class="dh-muted mb-3 flex-grow-1" style="font-size:13px;">
-                  Tìm kiếm địa điểm du lịch theo vùng miền, chi phí tham khảo, thời lượng chuyến đi và trải nghiệm mong muốn.
-                </p>
-                <div class="d-flex gap-2 flex-wrap">
-                  <a href="pages/travel.html" class="dh-btn dh-btn-outline dh-btn-sm" style="border-color:var(--dh-info); color:var(--dh-info);">Mở Khám phá du lịch →</a>
-                  <a href="pages/travel-results.html" class="dh-btn dh-btn-outline dh-btn-sm" style="border-color:var(--dh-info); color:var(--dh-info);">Xem Đề xuất du lịch (WSM) →</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </section>
 
-        <!-- Linh kiện mẫu -->
-        <h2 class="dh-section-title mb-3">Quy chuẩn linh kiện mẫu</h2>
-        <div class="row g-3">
-          <div class="col-12 col-md-6">
-            <section class="dh-card h-100">
-              <div class="dh-card-header">
-                <h3 class="dh-section-title" style="font-size:15px;">Điểm WSM & Tiêu chí</h3>
-              </div>
-              <div class="dh-card-body">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                  <div class="dh-score-box">
-                    <span class="dh-score-value">84.5</span>
-                    <span class="dh-score-label">Điểm WSM</span>
-                  </div>
-                  <div>
-                    <strong class="d-block text-success">Mức độ phù hợp cao</strong>
-                    <small class="dh-muted">Xếp hạng #1 trong Top 5 gợi ý</small>
+          <!-- Section 2: Core Experiences -->
+          <section aria-labelledby="ov-modules-heading">
+            <div class="ov-section-head">
+              <h2 id="ov-modules-heading" class="ov-section-title">Khám phá ngay</h2>
+            </div>
+
+            <div class="ov-modules-grid">
+              <!-- Module A: Food Decision -->
+              <article class="ov-module ov-module-food">
+                <div class="ov-module-visual">
+                  <span class="ov-module-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 11h16" />
+                      <path d="M5 11a7 7 0 0 0 14 0" />
+                      <path d="M8 18h8" />
+                      <path d="M12 4v3M8.5 5.5l1 2M15.5 5.5l-1 2" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="ov-module-body">
+                  <h3 class="ov-module-title">WhatShouldIEat (Khám phá &amp; Đề xuất món ăn)</h3>
+                  <p class="ov-module-desc">
+                    Tìm kiếm món ăn và gợi ý thông minh dựa trên ngân sách, bữa ăn, thời gian chuẩn bị và nguyên liệu cần tránh với mô hình WSM.
+                  </p>
+                  <div class="ov-module-actions">
+                    <a href="pages/food.html" class="dh-btn dh-btn-sm ov-btn-food-primary">Khám phá món ăn →</a>
+                    <a href="pages/food-results.html" class="dh-btn dh-btn-sm ov-btn-food-secondary">Xem trang Đề xuất món ăn (WSM) →</a>
                   </div>
                 </div>
-                <ul class="dh-reason-list border-top pt-2 mt-2">
-                  <li class="dh-reason-item">
-                    <span class="dh-reason-icon">✓</span>
-                    <span>Phù hợp với sở thích đã chọn (Ăn chay, Cay vừa)</span>
-                  </li>
-                  <li class="dh-reason-item">
-                    <span class="dh-reason-icon">✓</span>
-                    <span>Giá 35.000đ nằm trong ngân sách 50.000đ</span>
-                  </li>
-                </ul>
+              </article>
+
+              <!-- Module B: Travel Decision -->
+              <article class="ov-module ov-module-travel">
+                <div class="ov-module-visual">
+                  <span class="ov-module-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="ov-module-body">
+                  <h3 class="ov-module-title">WhereShouldITravel (Khám phá du lịch)</h3>
+                  <p class="ov-module-desc">
+                    Tìm kiếm địa điểm du lịch theo vùng miền, chi phí tham khảo, thời lượng chuyến đi và trải nghiệm mong muốn.
+                  </p>
+                  <div class="ov-module-actions">
+                    <a href="pages/travel.html" class="dh-btn dh-btn-sm ov-btn-travel-primary">Mở Khám phá du lịch →</a>
+                    <a href="pages/travel-results.html" class="dh-btn dh-btn-sm ov-btn-travel-secondary">Xem Đề xuất du lịch (WSM) →</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Section 3: Decision Methodology -->
+          <section class="ov-methodology-panel" aria-labelledby="ov-methodology-heading">
+            <div class="ov-section-head">
+              <h2 id="ov-methodology-heading" class="ov-section-title">Ra quyết định với mô hình WSM</h2>
+              <p class="ov-section-desc">
+                Hệ thống sử dụng mô hình Weighted Sum Model (WSM) để đánh giá các phương án dựa trên nhiều tiêu chí và trọng số, giúp quá trình lựa chọn có cơ sở và minh bạch hơn.
+              </p>
+            </div>
+
+            <div class="ov-steps-grid">
+              <div class="ov-step">
+                <span class="ov-step-num">01</span>
+                <h3 class="ov-step-title">Tiêu chí</h3>
+                <p class="ov-step-desc">Xác định các yếu tố cần xem xét cho từng nhu cầu lựa chọn.</p>
               </div>
-            </section>
-          </div>
-          <div class="col-12 col-md-6">
-            <section class="dh-card h-100">
-              <div class="dh-card-header">
-                <h3 class="dh-section-title" style="font-size:15px;">Huy hiệu trạng thái</h3>
+              <div class="ov-step">
+                <span class="ov-step-num">02</span>
+                <h3 class="ov-step-title">Trọng số</h3>
+                <p class="ov-step-desc">Thể hiện mức độ ưu tiên tương đối giữa các tiêu chí.</p>
               </div>
-              <div class="dh-card-body d-flex flex-column gap-2">
-                <div><span class="dh-status dh-status-success">● Thành công (Success)</span></div>
-                <div><span class="dh-status dh-status-warning">▲ Cảnh báo (Warning)</span></div>
-                <div><span class="dh-status dh-status-danger">✕ Lỗi / Vi phạm (Danger)</span></div>
-                <div><span class="dh-status dh-status-info">ℹ Thông tin (Info)</span></div>
+              <div class="ov-step">
+                <span class="ov-step-num">03</span>
+                <h3 class="ov-step-title">Đánh giá</h3>
+                <p class="ov-step-desc">Đối chiếu từng phương án theo các tiêu chí đã thiết lập.</p>
               </div>
-            </section>
-          </div>
+              <div class="ov-step">
+                <span class="ov-step-num">04</span>
+                <h3 class="ov-step-title">Xếp hạng</h3>
+                <p class="ov-step-desc">Tổng hợp kết quả WSM để sắp xếp phương án phù hợp nhất.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Closing Introduction -->
+          <section class="ov-closing" aria-labelledby="ov-closing-heading">
+            <div>
+              <span class="ov-closing-eyebrow">DecisionHub Platform</span>
+              <h2 id="ov-closing-heading" class="ov-closing-title">Một không gian, hai nhu cầu.</h2>
+              <p class="ov-closing-desc">
+                DecisionHub kết nối trải nghiệm ăn uống và du lịch trong một nền tảng thống nhất, giúp người dùng đưa ra những lựa chọn phù hợp hơn với nhu cầu của mình. Thay vì phải cân nhắc rời rạc giữa hàng loạt lựa chọn, mọi tiêu chí về chi phí, thời gian và sở thích đều được tổng hợp rõ ràng theo cùng một phương pháp tiếp cận.
+              </p>
+            </div>
+            <div class="ov-closing-pillars">
+              <div class="ov-closing-pillar is-food">
+                <span class="ov-closing-pillar-label">WhatShouldIEat · Ăn uống hằng ngày</span>
+                <p class="ov-closing-pillar-text">
+                  Rút ngắn thời gian chọn bữa ăn phù hợp với khẩu vị, ngân sách, quỹ thời gian chuẩn bị và các nguyên liệu cần tránh.
+                </p>
+              </div>
+              <div class="ov-closing-pillar is-travel">
+                <span class="ov-closing-pillar-label">WhereShouldITravel · Khám phá điểm đến</span>
+                <p class="ov-closing-pillar-text">
+                  Định hướng hành trình hợp lý theo vùng miền, dự trù chi phí, thời lượng chuyến đi và trải nghiệm bạn đang tìm kiếm.
+                </p>
+              </div>
+            </div>
+          </section>
+
         </div>
       </section>
 

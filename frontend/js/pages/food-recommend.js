@@ -24,7 +24,7 @@
   const form = document.getElementById("food-recommend-form");
   if (!form) return;
 
-  const maxBudge    tInput = document.getElementById("food-max-budget");
+  const maxBudgetInput = document.getElementById("food-max-budget");
   const mealTypeSelect = document.getElementById("food-meal-type");
   const maxPrepTimeInput = document.getElementById("food-max-prep-time");
   const avoidInput = document.getElementById("food-avoid-ingredients");
@@ -36,7 +36,9 @@
   const mealTypeError = document.getElementById("food-meal-type-error");
   const maxPrepTimeError = document.getElementById("food-max-prep-time-error");
   const avoidError = document.getElementById("food-avoid-ingredients-error");
-  const preferredTagsError = document.getElementById("food-preferred-tags-error");
+  const preferredTagsError = document.getElementById(
+    "food-preferred-tags-error",
+  );
   const limitError = document.getElementById("food-limit-error");
   const statusBox = document.getElementById("food-recommend-status");
 
@@ -58,7 +60,9 @@
   const excludedSectionEl = document.getElementById("results-excluded-section");
 
   const btnFocusForm = document.getElementById("btn-results-focus-form");
-  const btnAdjustCriteria = document.getElementById("btn-results-adjust-criteria");
+  const btnAdjustCriteria = document.getElementById(
+    "btn-results-adjust-criteria",
+  );
   const btnRetryEmpty = document.getElementById("btn-results-retry-empty");
   const btnRetryError = document.getElementById("btn-results-retry-error");
   const btnErrorAdjust = document.getElementById("btn-results-error-adjust");
@@ -115,7 +119,9 @@
   }
 
   function getMealLabel(mealType) {
-    return mealType ? ALLOWED_MEAL_TYPES[mealType] || mealType : "tất cả bữa ăn";
+    return mealType
+      ? ALLOWED_MEAL_TYPES[mealType] || mealType
+      : "tất cả bữa ăn";
   }
 
   function focusRecommendForm() {
@@ -177,7 +183,9 @@
       .trim()
       .replace(/^(?:Value error,\s*)+/i, "");
     // Chặn các chuỗi lỗi kỹ thuật thô (stack trace / SQL / exception class)
-    if (/traceback|sqlalchemy|pymysql|operationalerror|syntaxerror/i.test(msg)) {
+    if (
+      /traceback|sqlalchemy|pymysql|operationalerror|syntaxerror/i.test(msg)
+    ) {
       return "Hệ thống máy chủ đang gặp sự cố tạm thời. Vui lòng thử lại sau.";
     }
     return msg;
@@ -207,7 +215,10 @@
       const msg = cleanApiErrorMessage(item.message ?? item.msg);
       if (!msg) return;
 
-      if (fieldKey && Object.prototype.hasOwnProperty.call(API_FIELD_MAP, fieldKey)) {
+      if (
+        fieldKey &&
+        Object.prototype.hasOwnProperty.call(API_FIELD_MAP, fieldKey)
+      ) {
         if (!fieldErrors[fieldKey]) {
           fieldErrors[fieldKey] = [];
         }
@@ -236,7 +247,8 @@
 
   // Phân loại lỗi API sang thông báo thân thiện cho người dùng
   function classifyRecommendError(apiErr) {
-    const status = apiErr && typeof apiErr.status === "number" ? apiErr.status : -1;
+    const status =
+      apiErr && typeof apiErr.status === "number" ? apiErr.status : -1;
 
     if (apiErr && apiErr.isTimeout) {
       return {
@@ -308,7 +320,8 @@
   function applyApiValidationErrors(apiErr) {
     clearAllFieldErrors();
 
-    const { fieldErrors, generalErrors, summaryMessage } = extractApiErrors(apiErr);
+    const { fieldErrors, generalErrors, summaryMessage } =
+      extractApiErrors(apiErr);
     let firstInvalidInput = null;
 
     API_FIELD_ORDER.forEach((key) => {
@@ -334,12 +347,20 @@
               "Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra và điều chỉnh các trường được đánh dấu.",
           );
 
-    showStatus(`<strong>Dữ liệu chưa hợp lệ:</strong> ${displayMessage}`, "error");
+    showStatus(
+      `<strong>Dữ liệu chưa hợp lệ:</strong> ${displayMessage}`,
+      "error",
+    );
   }
 
   // ---------- Validate dữ liệu Form phía Client ----------
   function validateMaxBudget() {
-    if (!maxBudgetInput) return { valid: false, empty: true, message: "Vui lòng nhập ngân sách tối đa." };
+    if (!maxBudgetInput)
+      return {
+        valid: false,
+        empty: true,
+        message: "Vui lòng nhập ngân sách tối đa.",
+      };
     const raw = maxBudgetInput.value.trim();
     if (!raw) {
       return {
@@ -355,11 +376,17 @@
     }
 
     if (!Number.isInteger(value)) {
-      return { valid: false, message: "Ngân sách tối đa phải là số nguyên (VNĐ)." };
+      return {
+        valid: false,
+        message: "Ngân sách tối đa phải là số nguyên (VNĐ).",
+      };
     }
 
     if (value > MAX_BUDGET_LIMIT) {
-      return { valid: false, message: "Ngân sách tối đa không vượt quá 100.000.000 VNĐ." };
+      return {
+        valid: false,
+        message: "Ngân sách tối đa không vượt quá 100.000.000 VNĐ.",
+      };
     }
 
     return { valid: true, value };
@@ -388,11 +415,17 @@
 
     const value = Number(raw);
     if (!Number.isFinite(value) || value <= 0) {
-      return { valid: false, message: "Thời gian chuẩn bị tối đa phải lớn hơn 0." };
+      return {
+        valid: false,
+        message: "Thời gian chuẩn bị tối đa phải lớn hơn 0.",
+      };
     }
 
     if (!Number.isInteger(value)) {
-      return { valid: false, message: "Thời gian chuẩn bị phải là số nguyên (phút)." };
+      return {
+        valid: false,
+        message: "Thời gian chuẩn bị phải là số nguyên (phút).",
+      };
     }
 
     if (value > MAX_PREP_TIME_LIMIT) {
@@ -420,7 +453,10 @@
     }
 
     if (raw.length > 200) {
-      return { valid: false, message: `Danh sách ${itemNoun} không quá 200 ký tự.` };
+      return {
+        valid: false,
+        message: `Danh sách ${itemNoun} không quá 200 ký tự.`,
+      };
     }
 
     const parts = parseCommaList(raw);
@@ -432,7 +468,8 @@
     }
 
     const invalidItem = parts.find(
-      (item) => !INGREDIENT_PATTERN.test(item) || !HAS_LETTER_PATTERN.test(item),
+      (item) =>
+        !INGREDIENT_PATTERN.test(item) || !HAS_LETTER_PATTERN.test(item),
     );
     if (invalidItem) {
       return {
@@ -481,12 +518,36 @@
     });
     const limitResult = validateLimit();
 
-    setFieldError(maxBudgetInput, maxBudgetError, budgetResult.valid ? "" : budgetResult.message);
-    setFieldError(mealTypeSelect, mealTypeError, mealResult.valid ? "" : mealResult.message);
-    setFieldError(maxPrepTimeInput, maxPrepTimeError, prepTimeResult.valid ? "" : prepTimeResult.message);
-    setFieldError(avoidInput, avoidError, avoidResult.valid ? "" : avoidResult.message);
-    setFieldError(preferredTagsInput, preferredTagsError, tagsResult.valid ? "" : tagsResult.message);
-    setFieldError(limitInput, limitError, limitResult.valid ? "" : limitResult.message);
+    setFieldError(
+      maxBudgetInput,
+      maxBudgetError,
+      budgetResult.valid ? "" : budgetResult.message,
+    );
+    setFieldError(
+      mealTypeSelect,
+      mealTypeError,
+      mealResult.valid ? "" : mealResult.message,
+    );
+    setFieldError(
+      maxPrepTimeInput,
+      maxPrepTimeError,
+      prepTimeResult.valid ? "" : prepTimeResult.message,
+    );
+    setFieldError(
+      avoidInput,
+      avoidError,
+      avoidResult.valid ? "" : avoidResult.message,
+    );
+    setFieldError(
+      preferredTagsInput,
+      preferredTagsError,
+      tagsResult.valid ? "" : tagsResult.message,
+    );
+    setFieldError(
+      limitInput,
+      limitError,
+      limitResult.valid ? "" : limitResult.message,
+    );
 
     const orderedChecks = [
       [budgetResult, maxBudgetInput],
@@ -532,7 +593,9 @@
   function syncTagChips() {
     if (!preferredTagChips || !preferredTagsInput) return;
     const activeTags = new Set(
-      parseCommaList(preferredTagsInput.value).map((item) => item.toLowerCase()),
+      parseCommaList(preferredTagsInput.value).map((item) =>
+        item.toLowerCase(),
+      ),
     );
     preferredTagChips.querySelectorAll(".dh-chip[data-tag]").forEach((btn) => {
       const tag = (btn.dataset.tag || "").trim().toLowerCase();
@@ -593,11 +656,14 @@
     uiState.view = mode;
     const showExcluded = Boolean(options.showExcluded);
 
-    if (initialStateEl) initialStateEl.classList.toggle("d-none", mode !== "initial");
-    if (loadingStateEl) loadingStateEl.classList.toggle("d-none", mode !== "loading");
+    if (initialStateEl)
+      initialStateEl.classList.toggle("d-none", mode !== "initial");
+    if (loadingStateEl)
+      loadingStateEl.classList.toggle("d-none", mode !== "loading");
     if (emptyStateEl) emptyStateEl.classList.toggle("d-none", mode !== "empty");
     if (errorStateEl) errorStateEl.classList.toggle("d-none", mode !== "error");
-    if (successContentEl) successContentEl.classList.toggle("d-none", mode !== "success");
+    if (successContentEl)
+      successContentEl.classList.toggle("d-none", mode !== "success");
     if (excludedSectionEl) {
       excludedSectionEl.classList.toggle(
         "d-none",
@@ -626,7 +692,11 @@
     if (lower.includes("bún chả")) return "../assets/images/foods/buncha.jpg";
     if (lower.includes("cơm")) return "../assets/images/foods/comtam.jpg";
     if (lower.includes("lẩu")) return "../assets/images/foods/laumini.jpg";
-    if (lower.includes("mì") || lower.includes("bún") || lower.includes("quảng")) {
+    if (
+      lower.includes("mì") ||
+      lower.includes("bún") ||
+      lower.includes("quảng")
+    ) {
       return "../assets/images/foods/buncha.jpg";
     }
     if (lower.includes("cuốn") || lower.includes("gỏi")) {
@@ -684,7 +754,9 @@
       const reasons = Array.isArray(item.reasons) ? [...item.reasons] : [];
       if (reasons.length === 0) {
         if (item.price) {
-          reasons.push(`Mức giá ${moneyStr(item.price)} phù hợp với ngân sách của bạn`);
+          reasons.push(
+            `Mức giá ${moneyStr(item.price)} phù hợp với ngân sách của bạn`,
+          );
         }
         if (item.prep_time) {
           reasons.push(`Thời gian chuẩn bị ${item.prep_time} phút nhanh chóng`);
@@ -695,10 +767,14 @@
       const cons = [];
       const pScore = criteriaScores.price ?? 70;
       if (pScore < 60 && item.price) {
-        cons.push(`Mức giá ${moneyStr(item.price)} tiệm cận mức ngân sách tối đa`);
+        cons.push(
+          `Mức giá ${moneyStr(item.price)} tiệm cận mức ngân sách tối đa`,
+        );
       }
       if (item.prep_time && item.prep_time > 20) {
-        cons.push(`Thời gian chuẩn bị (${item.prep_time} phút) cần đợi lâu hơn`);
+        cons.push(
+          `Thời gian chuẩn bị (${item.prep_time} phút) cần đợi lâu hơn`,
+        );
       }
       if (cons.length === 0) {
         cons.push(
@@ -741,7 +817,10 @@
   }
 
   // ---------- HÀM THỰC THI GỢI Ý MÓN ĂN CHÍNH ----------
-  async function executeRecommendation(payload, options = { saveHistory: true }) {
+  async function executeRecommendation(
+    payload,
+    options = { saveHistory: true },
+  ) {
     // Chặn gửi request trùng ngoài ý muốn khi người dùng bấm liên tục
     if (uiState.isSubmitting) {
       return;
@@ -774,23 +853,33 @@
         throw new Error("Không tìm thấy module kết nối API.");
       }
 
-      const res = await api.post("/decisions/food/recommend", payload, reqOptions);
+      const res = await api.post(
+        "/decisions/food/recommend",
+        payload,
+        reqOptions,
+      );
 
       // Chống race condition nếu có phiên request mới hơn
       if (reqSeq !== uiState.requestSeq) return;
 
       const data = res && res.data ? res.data : res;
       const rawItems = data && Array.isArray(data.items) ? data.items : [];
-      const excludedItems = data && Array.isArray(data.excluded_items) ? data.excluded_items : [];
+      const excludedItems =
+        data && Array.isArray(data.excluded_items) ? data.excluded_items : [];
       const backendMessage = (data && data.message) || "";
-      const finalResults = formatApiResults(rawItems, criteriaList, data && data.scoring ? data.scoring.weights : null);
+      const finalResults = formatApiResults(
+        rawItems,
+        criteriaList,
+        data && data.scoring ? data.scoring.weights : null,
+      );
       const mealText = getMealLabel(payload.meal_type);
 
       // Trường hợp 1: Thành công nhưng KHÔNG có món ăn phù hợp (Empty State)
       if (finalResults.length === 0) {
         const hasExcluded = excludedItems.length > 0;
         if (emptyTitleEl) {
-          emptyTitleEl.textContent = "Không tìm thấy món ăn phù hợp với tiêu chí hiện tại.";
+          emptyTitleEl.textContent =
+            "Không tìm thấy món ăn phù hợp với tiêu chí hiện tại.";
         }
         if (emptyDescEl) {
           emptyDescEl.textContent = hasExcluded
@@ -798,7 +887,11 @@
             : "Bạn có thể thử thay đổi ngân sách, khẩu vị hoặc bỏ bớt điều kiện lọc.";
         }
 
-        if (hasExcluded && typeof DHResults !== "undefined" && typeof DHResults.renderExcludedCandidates === "function") {
+        if (
+          hasExcluded &&
+          typeof DHResults !== "undefined" &&
+          typeof DHResults.renderExcludedCandidates === "function"
+        ) {
           DHResults.renderExcludedCandidates(excludedItems);
         }
 
@@ -810,7 +903,10 @@
         );
 
         if (typeof showToast === "function") {
-          showToast("Không tìm thấy món ăn phù hợp với tiêu chí hiện tại.", "error");
+          showToast(
+            "Không tìm thấy món ăn phù hợp với tiêu chí hiện tại.",
+            "error",
+          );
         }
         return;
       }
@@ -819,7 +915,10 @@
       uiState.hasPreviousSuccess = true;
       switchResultsView("success");
 
-      if (typeof DHResults !== "undefined" && typeof DHResults.initResultsPage === "function") {
+      if (
+        typeof DHResults !== "undefined" &&
+        typeof DHResults.initResultsPage === "function"
+      ) {
         DHResults.initResultsPage({
           results: finalResults,
           criteria: criteriaList,
@@ -829,7 +928,8 @@
       }
 
       const topOption = finalResults[0];
-      if (resultsTotalEl) resultsTotalEl.textContent = String(finalResults.length);
+      if (resultsTotalEl)
+        resultsTotalEl.textContent = String(finalResults.length);
       if (resultsTopNameEl) resultsTopNameEl.textContent = topOption.name;
       if (resultsTopScoreEl) {
         resultsTopScoreEl.textContent = `${Number(topOption.score).toFixed(1)}/100 điểm (WSM)`;
@@ -846,12 +946,23 @@
       );
 
       if (typeof showToast === "function") {
-        showToast(`Đã đề xuất ${finalResults.length} món ăn phù hợp!`, "success");
+        showToast(
+          `Đã đề xuất ${finalResults.length} món ăn phù hợp!`,
+          "success",
+        );
       }
 
-      if (window.matchMedia && window.matchMedia("(max-width: 991.98px)").matches) {
-        const summarySection = document.getElementById("results-summary-section");
-        if (summarySection && typeof summarySection.scrollIntoView === "function") {
+      if (
+        window.matchMedia &&
+        window.matchMedia("(max-width: 991.98px)").matches
+      ) {
+        const summarySection = document.getElementById(
+          "results-summary-section",
+        );
+        if (
+          summarySection &&
+          typeof summarySection.scrollIntoView === "function"
+        ) {
           summarySection.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }
@@ -863,9 +974,12 @@
       // Lỗi validation 422 / 400 từ Backend: gắn lỗi vào từng ô input trên Form
       if (classified.isValidation) {
         applyApiValidationErrors(apiErr);
-        switchResultsView("error");
         if (errorTitleEl) errorTitleEl.textContent = classified.title;
         if (errorDescEl) errorDescEl.textContent = classified.message;
+        if (btnRetryError) {
+          btnRetryError.classList.toggle("d-none", !classified.canRetry);
+        }
+        switchResultsView("error");
         return;
       }
 
@@ -882,7 +996,7 @@
              <button type="button" class="dh-btn dh-btn-sm dh-btn-outline" data-action="status-retry">↻ Thử lại</button>
              ${
                classified.isAuthError
-                 ? `<a href="signup.html" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">Đăng nhập lại</a>`
+                 ? `<a href="${api.loginUrl()}" class="dh-btn dh-btn-sm dh-btn-primary" style="text-decoration:none;">Đăng nhập lại</a>`
                  : ""
              }
            </div>`
@@ -908,7 +1022,9 @@
     if (uiState.isSubmitting) return;
 
     if (uiState.lastPayload) {
-      executeRecommendation(uiState.lastPayload, { saveHistory: uiState.lastSaveHistory });
+      executeRecommendation(uiState.lastPayload, {
+        saveHistory: uiState.lastSaveHistory,
+      });
       return;
     }
 
@@ -965,7 +1081,9 @@
 
       const currentTags = parseCommaList(preferredTagsInput.value);
       const clickedLower = clickedTag.toLowerCase();
-      const exists = currentTags.some((item) => item.toLowerCase() === clickedLower);
+      const exists = currentTags.some(
+        (item) => item.toLowerCase() === clickedLower,
+      );
       const nextTags = exists
         ? currentTags.filter((item) => item.toLowerCase() !== clickedLower)
         : [...currentTags, clickedTag];
@@ -1046,12 +1164,18 @@
 
   // ---------- Khởi tạo lần đầu khi nạp trang ----------
   function initPage() {
-    if (typeof DHResults !== "undefined" && typeof DHResults.initSidebar === "function") {
+    if (
+      typeof DHResults !== "undefined" &&
+      typeof DHResults.initSidebar === "function"
+    ) {
       DHResults.initSidebar();
     }
 
     const params = new URLSearchParams(window.location.search);
-    const qBudget = params.get("budget_max") || params.get("max_budget") || params.get("budget");
+    const qBudget =
+      params.get("budget_max") ||
+      params.get("max_budget") ||
+      params.get("budget");
     const qMeal = params.get("meal_type");
     const qPrepTime = params.get("max_prep_time");
     const qAvoid = params.get("avoid") || params.get("excluded_ingredients");
@@ -1064,7 +1188,9 @@
 
     if (mealTypeSelect) {
       mealTypeSelect.value =
-        qMeal && Object.prototype.hasOwnProperty.call(ALLOWED_MEAL_TYPES, qMeal) ? qMeal : "";
+        qMeal && Object.prototype.hasOwnProperty.call(ALLOWED_MEAL_TYPES, qMeal)
+          ? qMeal
+          : "";
     }
 
     if (maxPrepTimeInput && qPrepTime) {
@@ -1083,7 +1209,10 @@
     if (limitInput) {
       const parsedLimit = Number(qLimit);
       limitInput.value =
-        qLimit && Number.isInteger(parsedLimit) && parsedLimit >= MIN_LIMIT && parsedLimit <= MAX_LIMIT
+        qLimit &&
+        Number.isInteger(parsedLimit) &&
+        parsedLimit >= MIN_LIMIT &&
+        parsedLimit <= MAX_LIMIT
           ? String(parsedLimit)
           : String(DEFAULT_LIMIT);
     }

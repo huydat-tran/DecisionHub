@@ -2,7 +2,7 @@
 
 Đảm bảo tuân thủ kiến trúc DecisionHub:
 - Decision Engine nhận dữ liệu đã chuẩn hóa, không phụ thuộc database và không chứa domain logic.
-- Module Travel chịu trách nhiệm chuyển đổi dữ liệu đặc thù của địa điểm du lịch sang format chung.
+- Adapter chịu trách nhiệm chuyển đổi dữ liệu đặc thù của địa điểm du lịch sang format chung.
 """
 
 import math

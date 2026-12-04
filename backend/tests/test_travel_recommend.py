@@ -1,9 +1,9 @@
 """Tests cho endpoint và service Travel Recommendation."""
 
 import sys
+import unittest
 from decimal import Decimal
 from pathlib import Path
-import unittest
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -17,8 +17,6 @@ if str(BACKEND_DIR) not in sys.path:
 from app.core.database import Base, get_db
 from app.main import app
 from app.modules.travel.models import TravelPlace, TravelRegion
-from app.modules.travel.schemas import TravelRecommendRequest
-from app.modules.decision.service import recommend_travel
 
 
 class TestTravelRecommendation(unittest.TestCase):
@@ -176,6 +174,23 @@ class TestTravelRecommendation(unittest.TestCase):
         item_names = {item["name"] for item in items}
         self.assertEqual(item_names, {"Quần thể Tràng An", "Vịnh Hạ Long"})
 
+    def test_filter_by_duration_range_min_and_max(self) -> None:
+        """Lọc theo khoảng thời lượng [min_duration, max_duration] loại điểm quá ngắn và quá dài."""
+        response = self.client.post(
+            "/api/v1/travel/recommend",
+            json={"min_duration": 6.0, "max_duration": 7.5},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()["data"]
+
+        items = data["items"]
+        # Hạ Long (6.5h) và Bà Nà (7.0h) thỏa [6.0, 7.5]; Tràng An (5.0h) & Hội An (8.0h) bị loại
+        self.assertEqual({item["name"] for item in items}, {"Vịnh Hạ Long", "Bà Nà Hills"})
+        self.assertEqual(data["total_excluded"], 2)
+        self.assertEqual(data["applied_filters"]["min_duration"], 6.0)
+        self.assertEqual(data["applied_filters"]["max_duration"], 7.5)
+        self.assertTrue(any("khoảng 6.0h - 7.5h" in r for r in items[0]["reasons"]))
+
     def test_combined_filters_budget_duration_region(self) -> None:
         """Kết hợp lọc ngân sách, thời lượng và khu vực."""
         response = self.client.post(
@@ -236,6 +251,97 @@ class TestTravelRecommendation(unittest.TestCase):
             json={"max_duration": -2.0},
         )
         self.assertEqual(res_dur.status_code, 422)
+
+        res_range = self.client.post(
+            "/api/v1/travel/recommend",
+            json={"min_duration": 24.0, "max_duration": 12.0},
+        )
+        self.assertEqual(res_range.status_code, 422)
+
+    def test_list_travel_places(self) -> None:
+        """Endpoint GET /api/v1/travel trả về danh sách địa điểm khám phá."""
+        response = self.client.get("/api/v1/travel")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body.get("success"))
+        items = body.get("data", [])
+        self.assertGreaterEqual(len(items), 4)
+        self.assertTrue(any(p["name"] == "Vịnh Hạ Long" for p in items))
+
+    def test_case_1_valid_data(self) -> None:
+        """TC1: Dữ liệu đúng - Gợi ý thành công theo tiêu chí ngân sách, thời lượng và xếp hạng WSM."""
+        payload = {
+            "budget_max": 700000,
+            "max_duration": 7.0,
+            "region": "Bắc",
+            "preferred_activities": ["thuyền", "hang động"],
+            "limit": 3,
+        }
+        response = self.client.post("/api/v1/travel/recommend", json=payload)
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+        self.assertTrue(body["success"])
+        data = body["data"]
+        items = data["items"]
+        self.assertGreater(len(items), 0)
+        self.assertLessEqual(len(items), 3)
+
+        # Kiểm tra tính toàn vẹn của kết quả xếp hạng WSM
+        for idx, item in enumerate(items, start=1):
+            self.assertEqual(item["rank"], idx)
+            self.assertGreaterEqual(item["score"], 0.0)
+            self.assertLessEqual(item["score"], 100.0)
+            self.assertIn("estimated_cost", item["criteria_scores"])
+            self.assertIn("estimated_duration", item["criteria_scores"])
+            self.assertIn("activities", item["criteria_scores"])
+            self.assertTrue(len(item["reasons"]) >= 1)
+
+    def test_case_2_budget_too_low(self) -> None:
+        """TC2: Ngân sách quá thấp - Không có địa điểm nào thỏa mãn chi phí."""
+        payload = {"budget_max": 50000}
+        response = self.client.post("/api/v1/travel/recommend", json=payload)
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+        self.assertTrue(body["success"])
+        data = body["data"]
+        self.assertEqual(len(data["items"]), 0)
+        self.assertEqual(data["total_excluded"], 4)
+        self.assertIn("tăng ngân sách", body["message"].lower())
+        self.assertEqual(len(data["excluded_items"]), 4)
+        for exc in data["excluded_items"]:
+            self.assertIn("ngân sách", exc["exclusion_reason"].lower())
+
+    def test_case_3_no_matching_destination(self) -> None:
+        """TC3: Không có địa điểm phù hợp - Bộ lọc miền/thời lượng loại bỏ toàn bộ ứng viên."""
+        # Database test chỉ có địa điểm miền Bắc và Trung; chọn miền Nam
+        payload = {"region": "Nam"}
+        response = self.client.post("/api/v1/travel/recommend", json=payload)
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+        self.assertTrue(body["success"])
+        data = body["data"]
+        self.assertEqual(len(data["items"]), 0)
+        self.assertEqual(data["total_excluded"], 4)
+        self.assertIn("không có địa điểm nào thỏa mãn", body["message"].lower())
+        self.assertEqual(len(data["excluded_items"]), 4)
+        for exc in data["excluded_items"]:
+            self.assertIn("khu vực", exc["exclusion_reason"].lower())
+
+    def test_case_4_missing_token_behavior(self) -> None:
+        """TC4: Thiếu token - Cho phép Guest truy cập Recommend 200; chặn 401 với endpoint bảo vệ."""
+        payload = {"budget_max": 1000000, "limit": 2}
+
+        # 4a. Không truyền Authorization header vào /api/v1/travel/recommend -> Phục vụ khách vãng lai (200 OK)
+        res_guest = self.client.post("/api/v1/travel/recommend", json=payload)
+        self.assertEqual(res_guest.status_code, 200)
+        self.assertTrue(res_guest.json()["success"])
+
+        # 4b. Gọi endpoint yêu cầu xác thực mà không có token -> Trả về 401 Unauthorized
+        res_auth_required = self.client.get("/api/v1/decisions/history")
+        self.assertEqual(res_auth_required.status_code, 401)
 
     def test_decisions_router_alias(self) -> None:
         """Endpoint /api/v1/decisions/travel/recommend hoạt động đồng nhất."""
