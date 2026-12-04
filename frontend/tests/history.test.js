@@ -737,6 +737,187 @@ async function runTests() {
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Trường hợp 8: Lịch sử Travel — Lọc Travel, mở Modal chi tiết, trạng thái rỗng & đóng Modal
+  // -------------------------------------------------------------------------
+  {
+    const travelDetailPayload = {
+      success: true,
+      id: 205,
+      user_id: 1,
+      domain: "travel",
+      created_at: "2026-12-04T09:15:00Z",
+      input_snapshot: {
+        region: "Trung",
+        budget_max: 800000,
+        max_duration: 10,
+        activity_type: "Văn hóa lịch sử",
+        preferred_activities: ["văn hóa", "đèn hoa đăng"],
+        limit: 5,
+      },
+      result_snapshot: {
+        success: true,
+        message: "Đề xuất 2 địa điểm du lịch phù hợp nhất.",
+        has_valid_candidates: true,
+        total: 2,
+        total_excluded: 1,
+        limit: 5,
+        scoring: {
+          method: "WSM",
+          weights: { estimated_cost: 0.4, estimated_duration: 0.3, activities: 0.3 },
+        },
+        items: [
+          {
+            destination_id: 1,
+            id: 1,
+            name: "Phố cổ Hội An",
+            province_city: "Quảng Nam",
+            region: "Trung",
+            estimated_cost: 500000,
+            estimated_duration: 8,
+            activity_type: "Văn hóa lịch sử",
+            highlights: ["Thả đèn hoa đăng", "Cao lầu", "Chùa Cầu"],
+            description: "Di sản văn hóa thế giới.",
+            image_url: "https://example.com/hoian.jpg",
+            rating: 4.8,
+            rank: 1,
+            score: 88.5,
+            total_score: 88.5,
+            criteria_scores: { estimated_cost: 85, estimated_duration: 80, activities: 95 },
+            criteria_details: {
+              estimated_cost: { normalized_score: 85, weight: 0.4, contribution: 34 },
+              estimated_duration: { normalized_score: 80, weight: 0.3, contribution: 24 },
+              activities: { normalized_score: 95, weight: 0.3, contribution: 28.5 },
+            },
+            reasons: ["Chi phí 500.000đ nằm trong ngân sách tối đa 800.000đ"],
+          },
+          {
+            destination_id: 2,
+            id: 2,
+            name: "Cố đô Huế",
+            province_city: "Thừa Thiên Huế",
+            region: "Trung",
+            estimated_cost: 600000,
+            estimated_duration: 9,
+            activity_type: "Văn hóa lịch sử",
+            highlights: ["Đại Nội", "Chùa Thiên Mụ"],
+            rank: 2,
+            score: 79.2,
+            total_score: 79.2,
+            criteria_scores: { estimated_cost: 75, estimated_duration: 72, activities: 88 },
+            reasons: ["Phù hợp sở thích: văn hóa"],
+          },
+        ],
+        excluded_items: [
+          {
+            id: 3,
+            name: "Bà Nà Hills",
+            exclusion_reason: "Chi phí 1.200.000đ vượt quá ngân sách tối đa 800.000đ.",
+          },
+        ],
+      },
+    };
+
+    const { elements, apiCalls, DHHistory } = createHarness({
+      loggedIn: true,
+      apiGetImpl: async (endpoint) => {
+        if (endpoint === "/decisions/history") {
+          return {
+            success: true,
+            total: 2,
+            items: [
+              {
+                id: 101,
+                domain: "food",
+                created_at: "2026-12-04T08:00:00Z",
+                input_snapshot: { budget_max: 50000, meal_type: "lunch" },
+                result_snapshot: { total: 1, total_excluded: 0, items: [{ rank: 1, name: "Phở bò", score: 90 }] },
+              },
+              travelDetailPayload,
+            ],
+          };
+        }
+        if (endpoint === "/decisions/history/205") {
+          return travelDetailPayload;
+        }
+        throw new Error(`Unexpected endpoint: ${endpoint}`);
+      },
+    });
+
+    await DHHistory.loadHistoryList();
+    DHHistory.setFilter("travel");
+    const listHtml = elements["history-cards-container"].innerHTML;
+    assert(
+      "TH8.1: Bộ lọc Travel chỉ hiển thị bản ghi có domain = travel",
+      listHtml.includes("Phố cổ Hội An") &&
+        listHtml.includes("Gợi ý Du lịch") &&
+        listHtml.includes("văn hóa, đèn hoa đăng") &&
+        !listHtml.includes("Phở bò"),
+    );
+
+    await DHHistory.openDecisionDetail(205);
+    const modalHtml = elements["history-detail-content"].innerHTML;
+    const onlyHistoryDetailCalled =
+      apiCalls.some((c) => c.url === "/decisions/history/205") &&
+      apiCalls.every(
+        (c) => c.url === "/decisions/history" || c.url === "/decisions/history/205",
+      );
+    assert(
+      "TH8.2: Nhấn Xem lại Travel gọi GET /decisions/history/205 và không gọi API recommend",
+      onlyHistoryDetailCalled && !elements["history-detail-modal"].classList.contains("d-none"),
+    );
+    assert(
+      "TH8.3: Modal Travel hiển thị đầy đủ tiêu chí đầu vào, kết quả xếp hạng, điểm WSM, highlights, lý do, tiêu chí thành phần và mục bị loại",
+      modalHtml.includes("Du lịch (Travel)") &&
+        modalHtml.includes("Vùng miền") &&
+        modalHtml.includes("văn hóa, đèn hoa đăng") &&
+        modalHtml.includes("5 địa điểm") &&
+        modalHtml.includes("Phố cổ Hội An") &&
+        modalHtml.includes("Cố đô Huế") &&
+        modalHtml.includes("88,5") &&
+        modalHtml.includes("Thả đèn hoa đăng") &&
+        modalHtml.includes("Chi phí ước tính") &&
+        modalHtml.includes("Bà Nà Hills"),
+    );
+
+    DHHistory.closeDecisionModal();
+    assert(
+      "TH8.4: Đóng Modal Travel quay lại danh sách bình thường",
+      elements["history-detail-modal"].classList.contains("d-none") &&
+        !elements["history-list-view"].classList.contains("d-none"),
+    );
+  }
+
+  // Trường hợp 8.5: Lịch sử Travel có 0 kết quả phù hợp -> hiển thị trạng thái rỗng phù hợp
+  {
+    const { elements, DHHistory } = createHarness({
+      loggedIn: true,
+      apiGetImpl: async () => ({
+        success: true,
+        id: 206,
+        domain: "travel",
+        created_at: "2026-12-04T10:00:00Z",
+        input_snapshot: { budget_max: 10000, region: "Bắc", limit: 5 },
+        result_snapshot: {
+          has_valid_candidates: false,
+          message: "Không có địa điểm nào thỏa mãn toàn bộ điều kiện.",
+          total: 0,
+          total_excluded: 2,
+          items: [],
+          excluded_items: [{ id: 1, name: "Vịnh Hạ Long", exclusion_reason: "Vượt ngân sách" }],
+        },
+      }),
+    });
+
+    await DHHistory.openDecisionDetail(206);
+    const modalHtml = elements["history-detail-content"].innerHTML;
+    assert(
+      "TH8.5: Modal Travel hiển thị trạng thái rỗng phù hợp khi 0 địa điểm thỏa điều kiện",
+      modalHtml.includes("Không có địa điểm phù hợp") &&
+        modalHtml.includes("Vịnh Hạ Long"),
+    );
+  }
+
   // Tổng kết kết quả
   const failed = results.filter((r) => !r.ok);
   results.forEach((r) => {

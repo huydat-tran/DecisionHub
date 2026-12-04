@@ -335,7 +335,9 @@
     const payload = buildPayload();
 
     try {
-      const response = await api.post("/api/v1/travel/recommend", payload);
+      const response = await api.post("/api/v1/travel/recommend", payload, {
+        authMode: "optional",
+      });
       if (currentSeq !== state.requestSeq) return;
 
       const data = response && response.data ? response.data : response;

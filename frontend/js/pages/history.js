@@ -425,8 +425,15 @@
       raw.data && typeof raw.data === "object" && !Array.isArray(raw.data) ? raw.data : raw;
     const input =
       item.input_snapshot && typeof item.input_snapshot === "object" ? item.input_snapshot : {};
-    const result =
+    const rawResult =
       item.result_snapshot && typeof item.result_snapshot === "object" ? item.result_snapshot : {};
+    const result =
+      !Array.isArray(rawResult.items) &&
+      rawResult.data &&
+      typeof rawResult.data === "object" &&
+      !Array.isArray(rawResult.data)
+        ? { ...rawResult, ...rawResult.data }
+        : rawResult;
     const rankedItems = sortRankedItems(Array.isArray(result.items) ? result.items : []);
     const excludedItems = Array.isArray(result.excluded_items) ? result.excluded_items : [];
     const { option: featuredItem, isExplicitChoice } = resolveSelectedOption(
@@ -466,7 +473,7 @@
     if (record.domain === "travel") {
       if (input.region) {
         pills.push(
-          `<span class="history-spec-pill">Khu vực: <strong>${safeHtml(input.region)}</strong></span>`,
+          `<span class="history-spec-pill">Vùng miền: <strong>${safeHtml(input.region)}</strong></span>`,
         );
       }
       if (input.max_duration !== undefined && input.max_duration !== null) {
@@ -479,9 +486,15 @@
           `<span class="history-spec-pill">Loại hình: <strong>${safeHtml(input.activity_type)}</strong></span>`,
         );
       }
-      if (Array.isArray(input.preferred_highlights) && input.preferred_highlights.length > 0) {
+      const travelPrefs =
+        Array.isArray(input.preferred_activities) && input.preferred_activities.length > 0
+          ? input.preferred_activities
+          : Array.isArray(input.preferred_highlights) && input.preferred_highlights.length > 0
+            ? input.preferred_highlights
+            : [];
+      if (travelPrefs.length > 0) {
         pills.push(
-          `<span class="history-spec-pill">Ưu tiên: <strong>${safeHtml(input.preferred_highlights.join(", "))}</strong></span>`,
+          `<span class="history-spec-pill">Sở thích: <strong>${safeHtml(travelPrefs.join(", "))}</strong></span>`,
         );
       }
     } else {
@@ -804,12 +817,40 @@
         `<span class="history-spec-pill">Địa điểm: <strong>${safeHtml(option.province_city)}</strong></span>`,
       );
     }
+    if (option.region) {
+      specs.push(
+        `<span class="history-spec-pill">Vùng miền: <strong>${safeHtml(option.region)}</strong></span>`,
+      );
+    }
+    if (option.activity_type) {
+      specs.push(
+        `<span class="history-spec-pill">Loại hình: <strong>${safeHtml(option.activity_type)}</strong></span>`,
+      );
+    }
+    if (hasValidNumber(option.rating)) {
+      specs.push(
+        `<span class="history-spec-pill">Đánh giá: <strong>⭐ ${safeHtml(Number(option.rating).toFixed(1))}/5</strong></span>`,
+      );
+    }
     if (tags.length > 0) {
       specs.push(
         `<span class="history-spec-pill">Nhãn: <strong>${safeHtml(tags.join(", "))}</strong></span>`,
       );
     }
     return specs.join("");
+  }
+
+  function renderTravelHighlights(option) {
+    if (!option || !Array.isArray(option.highlights)) return "";
+    const highlights = option.highlights.map((h) => String(h || "").trim()).filter(Boolean);
+    if (highlights.length === 0) return "";
+    return `
+      <div class="history-travel-highlights" aria-label="Hoạt động và điểm nổi bật">
+        ${highlights
+          .map((h) => `<span class="history-travel-highlight-chip">✦ ${safeHtml(h)}</span>`)
+          .join("")}
+      </div>
+    `;
   }
 
   function renderOptionCriteriaBreakdown(option, fallbackWeights) {
@@ -884,11 +925,13 @@
     const sectionTitle = isFood ? "Món ăn đề xuất nổi bật" : "Địa điểm đề xuất nổi bật";
 
     if (!featured) {
+      const emptyIcon = isFood ? "🍽️" : "✈️";
+      const emptyHeading = isFood ? "Không có phương án phù hợp" : "Không có địa điểm phù hợp";
       return `
         <section class="history-modal-section" aria-label="${safeHtml(sectionTitle)}">
           <div class="history-modal-section-head">
             <h3 class="history-modal-section-title">
-              <span aria-hidden="true">🍽️</span>
+              <span aria-hidden="true">${emptyIcon}</span>
               <span>${safeHtml(sectionTitle)}</span>
             </h3>
           </div>
@@ -897,7 +940,7 @@
               <span class="history-dish-fallback-icon" aria-hidden="true">⚠️</span>
             </div>
             <div class="history-featured-info">
-              <h4 class="history-featured-name">Không có phương án phù hợp</h4>
+              <h4 class="history-featured-name">${safeHtml(emptyHeading)}</h4>
               <p class="history-featured-desc mb-0">
                 ${safeHtml(
                   record.result_snapshot.message ||
@@ -919,12 +962,19 @@
           ? featured.summary.trim()
           : "";
     const specsHtml = buildOptionSpecPills(featured);
+    const highlightsHtml = !isFood ? renderTravelHighlights(featured) : "";
 
     const statusBadgeText = record.isExplicitChoice
-      ? "✓ Món đã lựa chọn"
+      ? isFood
+        ? "✓ Món đã lựa chọn"
+        : "✓ Địa điểm đã lựa chọn"
       : rank === 1
         ? "★ Đề xuất tối ưu nhất"
-        : "★ Phương án nổi bật";
+        : isFood
+          ? "★ Phương án nổi bật"
+          : "★ Địa điểm nổi bật";
+
+    const fallbackName = isFood ? "Món ăn đề xuất" : "Địa điểm đề xuất";
 
     return `
       <section class="history-modal-section" aria-label="${safeHtml(sectionTitle)}">
@@ -944,9 +994,10 @@
               <span class="history-selected-pill">${safeHtml(statusBadgeText)}</span>
               <span class="history-rank-pill-soft">Hạng #${safeHtml(rank)}</span>
             </div>
-            <h4 class="history-featured-name">${safeHtml(featured.name || "Món ăn đề xuất")}</h4>
+            <h4 class="history-featured-name">${safeHtml(featured.name || fallbackName)}</h4>
             ${descText ? `<p class="history-featured-desc">${safeHtml(descText)}</p>` : ""}
             ${specsHtml ? `<div class="history-specs-list">${specsHtml}</div>` : ""}
+            ${highlightsHtml}
           </div>
 
           ${
@@ -989,7 +1040,11 @@
                .join("")}
            </ul>`
         : `<p class="dh-muted dh-small mb-0">
-             Món ăn đạt điểm tổng hợp cao nhất dựa trên các tiêu chí đầu vào của phiên đề xuất.
+             ${
+               record.domain === "travel"
+                 ? "Địa điểm đạt điểm tổng hợp cao nhất dựa trên các tiêu chí đầu vào của phiên đề xuất."
+                 : "Món ăn đạt điểm tổng hợp cao nhất dựa trên các tiêu chí đầu vào của phiên đề xuất."
+             }
            </p>`;
 
     return `
@@ -1031,6 +1086,7 @@
       "region",
       "max_duration",
       "activity_type",
+      "preferred_activities",
       "preferred_highlights",
       "limit",
       "weights",
@@ -1060,18 +1116,24 @@
 
     if (record.domain === "travel") {
       if (input.region) {
-        fields.push({ label: "Khu vực", value: String(input.region) });
+        fields.push({ label: "Vùng miền", value: String(input.region) });
       }
       if (hasValidNumber(input.max_duration)) {
-        fields.push({ label: "Thời lượng tối đa", value: `≤ ${input.max_duration} giờ` });
+        fields.push({ label: "Thời lượng chuyến đi tối đa", value: `≤ ${input.max_duration} giờ` });
       }
       if (input.activity_type) {
-        fields.push({ label: "Loại hình trải nghiệm", value: String(input.activity_type) });
+        fields.push({ label: "Phong cách / Loại hình trải nghiệm", value: String(input.activity_type) });
       }
-      if (Array.isArray(input.preferred_highlights) && input.preferred_highlights.length > 0) {
+      const travelPrefs =
+        Array.isArray(input.preferred_activities) && input.preferred_activities.length > 0
+          ? input.preferred_activities
+          : Array.isArray(input.preferred_highlights) && input.preferred_highlights.length > 0
+            ? input.preferred_highlights
+            : [];
+      if (travelPrefs.length > 0) {
         fields.push({
-          label: "Điểm nổi bật ưu tiên",
-          value: input.preferred_highlights.join(", "),
+          label: "Sở thích & Trải nghiệm ưu tiên",
+          value: travelPrefs.join(", "),
         });
       }
     } else {
@@ -1121,10 +1183,17 @@
 
     const limitVal = input.limit ?? record.result_snapshot.limit;
     if (hasValidNumber(limitVal)) {
-      fields.push({
-        label: "Số lượng gợi ý tối đa",
-        value: `${Number(limitVal)} phương án`,
-      });
+      fields.push(
+        record.domain === "travel"
+          ? {
+              label: "Số lượng địa điểm gợi ý",
+              value: `${Number(limitVal)} địa điểm`,
+            }
+          : {
+              label: "Số lượng gợi ý tối đa",
+              value: `${Number(limitVal)} phương án`,
+            },
+      );
     }
 
     const weights = extractWeightsMap(record);
@@ -1188,8 +1257,9 @@
     return Boolean(optA.name && optA.name === optB.name);
   }
 
-  function renderRankedOptionCard(option, idx, record) {
+  function renderRankedOptionCard(option, idx, record, weights) {
     const rank = hasValidNumber(option.rank) ? Number(option.rank) : idx + 1;
+    const isTravel = record.domain === "travel";
     const isFeatured = isSameOption(option, record.featuredItem);
     const isTop = isFeatured || rank === 1;
     const scoreText = formatScore(option.total_score ?? option.score);
@@ -1200,14 +1270,38 @@
 
     const chosenBadge = isFeatured
       ? `<span class="history-chosen-tag">${
-          record.isExplicitChoice ? "✓ Món đã chọn" : "★ Đề xuất nổi bật"
+          record.isExplicitChoice
+            ? isTravel
+              ? "✓ Địa điểm đã chọn"
+              : "✓ Món đã chọn"
+            : isTravel
+              ? "★ Đề xuất hạng #1"
+              : "★ Đề xuất nổi bật"
         }</span>`
       : "";
 
-    const secondaryReasonHtml =
-      !isFeatured && reasons.length > 0
-        ? `<p class="history-ranked-subreason">✓ ${safeHtml(reasons[0])}</p>`
-        : "";
+    let extraBodyHtml = "";
+    if (isTravel) {
+      const highlightsHtml = renderTravelHighlights(option);
+      const reasonsHtml =
+        reasons.length > 0
+          ? `<ul class="history-travel-card-reasons">
+               ${reasons.map((r) => `<li>✓ ${safeHtml(r)}</li>`).join("")}
+             </ul>`
+          : "";
+      const criteriaHtml = renderOptionCriteriaBreakdown(option, weights);
+      if (highlightsHtml || reasonsHtml || criteriaHtml) {
+        extraBodyHtml = `
+          <div class="history-travel-card-extra">
+            ${highlightsHtml}
+            ${reasonsHtml}
+            ${criteriaHtml}
+          </div>
+        `;
+      }
+    } else if (!isFeatured && reasons.length > 0) {
+      extraBodyHtml = `<p class="history-ranked-subreason">✓ ${safeHtml(reasons[0])}</p>`;
+    }
 
     return `
       <article class="history-ranked-card${isTop ? " is-top-rank" : ""}">
@@ -1217,7 +1311,7 @@
 
           <div class="history-ranked-main">
             <div class="history-ranked-title-row">
-              <h4 class="history-ranked-title">${safeHtml(option.name || `Phương án #${idx + 1}`)}</h4>
+              <h4 class="history-ranked-title">${safeHtml(option.name || (isTravel ? `Địa điểm #${idx + 1}` : `Phương án #${idx + 1}`))}</h4>
               ${chosenBadge}
             </div>
             ${specsHtml ? `<div class="history-specs-list">${specsHtml}</div>` : ""}
@@ -1232,7 +1326,7 @@
               : ""
           }
         </div>
-        ${secondaryReasonHtml}
+        ${extraBodyHtml}
       </article>
     `;
   }
@@ -1311,7 +1405,7 @@
               <span class="history-modal-section-sub">Sắp xếp theo đúng thứ tự xếp hạng ban đầu</span>
             </div>
             <div class="history-ranked-list">
-              ${record.rankedItems.map((opt, idx) => renderRankedOptionCard(opt, idx, record)).join("")}
+              ${record.rankedItems.map((opt, idx) => renderRankedOptionCard(opt, idx, record, weights)).join("")}
             </div>
           </section>
         `

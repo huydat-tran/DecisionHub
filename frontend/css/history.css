@@ -932,6 +932,55 @@
   border-bottom: 1px solid var(--dh-border);
 }
 
+/* ---------- Chi tiết mở rộng cho phân hệ Du lịch (Travel) ---------- */
+.history-page .history-travel-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.history-page .history-travel-highlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--dh-info-soft);
+  color: var(--dh-info);
+  border: 1px solid rgba(40, 118, 168, 0.2);
+}
+
+.history-page .history-travel-card-extra {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--dh-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-page .history-travel-card-extra .history-travel-highlights {
+  margin-top: 0;
+}
+
+.history-page .history-travel-card-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--dh-text-muted);
+}
+
+.history-page .history-travel-card-reasons li {
+  line-height: 1.45;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 991.98px) {
   .history-page .history-card-grid {
