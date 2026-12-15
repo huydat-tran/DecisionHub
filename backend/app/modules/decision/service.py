@@ -808,20 +808,38 @@ def evaluate_travel_recommendation(
 def recommend_travel(
     db: Session,
     payload: Any,
+    user_id: int | None = None,
 ) -> tuple[Any, str]:
-    """Lấy dữ liệu từ Travel repository, chấm điểm qua Decision Engine và trả về hiển thị."""
+    """Lấy dữ liệu từ Travel repository, chấm điểm qua Decision Engine, lưu lịch sử nếu đã đăng nhập và trả về hiển thị."""
 
     raw_candidates = get_active_travel_places(db)
     ranked_candidates, total_valid, excluded_items, adapted_criteria = (
         evaluate_travel_recommendation(raw_candidates, payload)
     )
-    return build_travel_decision_response(
+    decision_data, message = build_travel_decision_response(
         ranked_candidates=ranked_candidates,
         total_valid=total_valid,
         excluded_items=excluded_items,
         adapted_criteria=adapted_criteria,
         payload=payload,
     )
+
+    if user_id is not None:
+        result_snapshot = {
+            "success": True,
+            "message": message,
+            "has_valid_candidates": len(decision_data.items) > 0,
+            **decision_data.model_dump(mode="json"),
+        }
+        save_decision_history(
+            db=db,
+            user_id=user_id,
+            domain="travel",
+            input_snapshot=payload.model_dump(mode="json"),
+            result_snapshot=result_snapshot,
+        )
+
+    return decision_data, message
 
 
 # Alias tương thích

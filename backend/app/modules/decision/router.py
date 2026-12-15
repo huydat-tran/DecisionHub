@@ -108,9 +108,11 @@ def recommend_decisions(
 def recommend_travel_decisions(
     payload: TravelRecommendRequest,
     db: Session = Depends(get_db),  # noqa: B008
+    current_user: User | None = Depends(get_optional_current_user),  # noqa: B008
 ) -> TravelRecommendResponse:
-    """Đánh giá và gợi ý địa điểm du lịch theo WSM qua Decision Engine."""
-    data, message = recommend_travel(db=db, payload=payload)
+    """Đánh giá và gợi ý địa điểm du lịch theo WSM qua Decision Engine và lưu lịch sử nếu đã đăng nhập."""
+    user_id = current_user.id if isinstance(current_user, User) else None
+    data, message = recommend_travel(db=db, payload=payload, user_id=user_id)
     return TravelRecommendResponse(success=True, message=message, data=data)
 
 

@@ -4,12 +4,14 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.modules.decision.router import get_optional_current_user
 from app.modules.decision.service import recommend_travel
 from app.modules.travel.schemas import (
     TravelRecommendRequest,
     TravelRecommendResponse,
 )
 from app.modules.travel.services import get_all_travel_places
+from app.modules.users.models import User
 
 router = APIRouter(prefix="/api/v1/travel", tags=["Travel"])
 
@@ -34,7 +36,9 @@ def list_places(
 def recommend(
     payload: TravelRecommendRequest,
     db: Session = Depends(get_db),  # noqa: B008
+    current_user: User | None = Depends(get_optional_current_user),  # noqa: B008
 ) -> TravelRecommendResponse:
-    """Nhận tiêu chí từ client, lọc điều kiện ngân sách/thời lượng, chấm điểm WSM và xếp hạng Top N."""
-    data, message = recommend_travel(db=db, payload=payload)
+    """Nhận tiêu chí từ client, lọc điều kiện ngân sách/thời lượng, chấm điểm WSM, lưu lịch sử nếu đã đăng nhập và xếp hạng Top N."""
+    user_id = current_user.id if isinstance(current_user, User) else None
+    data, message = recommend_travel(db=db, payload=payload, user_id=user_id)
     return TravelRecommendResponse(success=True, message=message, data=data)
